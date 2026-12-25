@@ -226,5 +226,23 @@ dd { max-width: 34ch; margin-top: var(--space-xs); }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
-.mail { overflow-wrap: anywhere; color: var(--color-ink); text-underline-offset: 0.2em; }
-.mail:hover { text-decoration-thickness: 2px; }
+
+/* project form */
+.ask { align-content: start; }
+.step { display: grid; gap: var(--space-lg); }
+.js .step:not(.on) { display: none; }
+.step h3:focus { outline: none; }
+small { font-size: inherit; font-weight: 400; color: var(--color-ink-2); }
+.ask legend, .step .field label { font-size: var(--text-md); font-weight: 500; }
+.seg input:checked + span { box-shadow: none; }
+::placeholder { color: var(--color-ink-2); opacity: 1; }
+.trap { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.ask-nav { display: flex; align-items: center; gap: var(--space-sm); }
+.count { margin-left: auto; white-space: nowrap; font-size: var(--text-sm); color: var(--color-ink-2); }
+.btn[aria-busy="true"] { cursor: progress; }
+.done p { margin-top: var(--space-sm); color: var(--color-ink-2); overflow-wrap: anywhere; }
+.done:focus { outline: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .step.moved { animation: step-in 0.5s var(--ease); }
+  @keyframes step-in { from { opacity: 0; transform: translateX(28px); } }
+}

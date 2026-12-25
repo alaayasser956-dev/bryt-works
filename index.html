@@ -221,19 +221,84 @@
     <div class="wrap contact">
       <div class="head">
         <h2>What should we build for you?</h2>
-        <p>Tell us in a few lines, or email <a class="mail" href="mailto:alaayasser956@gmail.com">alaayasser956@gmail.com</a>.</p>
+        <p>A few quick questions, then we write back to you by email.</p>
       </div>
       <form class="ask" novalidate>
-        <fieldset class="seg"><legend>I need</legend>
-          <label><input type="radio" name="need" value="3D website" checked><span>3D website</span></label>
-          <label><input type="radio" name="need" value="Full website"><span>Full website</span></label>
-          <label><input type="radio" name="need" value="Software system"><span>Software system</span></label>
-        </fieldset>
-        <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
-        <div class="field"><label for="f-msg">Your project</label><textarea id="f-msg" name="message" rows="4" required></textarea></div>
-        <button class="btn" type="submit">Write to BRYT WORKS</button>
+        <div class="step" data-step-name="Your project">
+          <h3 tabindex="-1">Your project</h3>
+            <fieldset class="seg"><legend>What do you need?</legend>
+              <label><input type="radio" name="need" value="New website"><span>New website</span></label>
+              <label><input type="radio" name="need" value="Website redesign"><span>Website redesign</span></label>
+              <label><input type="radio" name="need" value="Software system"><span>Software system</span></label>
+            </fieldset>
+            <div class="field" data-for="redesign" hidden><label for="f-url">Your current website</label><input id="f-url" name="current_site" type="text" inputmode="url" autocomplete="url" placeholder="yourbusiness.com"></div>
+            <div class="field"><label for="f-biz">What does your business do?</label><input id="f-biz" name="business" type="text" autocomplete="off"></div>
+        </div>
+        <div class="step" data-step-name="The details">
+          <h3 tabindex="-1">The details</h3>
+            <fieldset class="seg" data-for="web"><legend>How should it move?</legend>
+              <label><input type="radio" name="style" value="Static and simple"><span>Static and simple</span></label>
+              <label><input type="radio" name="style" value="Light animation"><span>Light animation</span></label>
+              <label><input type="radio" name="style" value="Full 3D animated"><span>Full 3D animated</span></label>
+              <label><input type="radio" name="style" value="Not sure yet"><span>Not sure yet</span></label>
+            </fieldset>
+            <fieldset class="seg" data-for="web"><legend>What should it do? <small>Pick any</small></legend>
+              <label><input type="checkbox" name="site_needs" value="Show our work"><span>Show our work</span></label>
+              <label><input type="checkbox" name="site_needs" value="Sell online"><span>Sell online</span></label>
+              <label><input type="checkbox" name="site_needs" value="Take bookings"><span>Take bookings</span></label>
+              <label><input type="checkbox" name="site_needs" value="Let us edit content"><span>Let us edit content</span></label>
+              <label><input type="checkbox" name="site_needs" value="Customer accounts"><span>Customer accounts</span></label>
+              <label><input type="checkbox" name="site_needs" value="Two languages"><span>Two languages</span></label>
+            </fieldset>
+            <fieldset class="seg" data-for="software" hidden><legend>What should it handle? <small>Pick any</small></legend>
+              <label><input type="checkbox" name="system_needs" value="Bookings"><span>Bookings</span></label>
+              <label><input type="checkbox" name="system_needs" value="Clients"><span>Clients</span></label>
+              <label><input type="checkbox" name="system_needs" value="Stock"><span>Stock</span></label>
+              <label><input type="checkbox" name="system_needs" value="Invoices and payments"><span>Invoices and payments</span></label>
+              <label><input type="checkbox" name="system_needs" value="Staff"><span>Staff</span></label>
+              <label><input type="checkbox" name="system_needs" value="Reports"><span>Reports</span></label>
+            </fieldset>
+            <fieldset class="seg" data-for="software" hidden><legend>Who will use it?</legend>
+              <label><input type="radio" name="users" value="Just me"><span>Just me</span></label>
+              <label><input type="radio" name="users" value="Our team"><span>Our team</span></label>
+              <label><input type="radio" name="users" value="Our team and customers"><span>Our team and customers</span></label>
+            </fieldset>
+            <fieldset class="seg" data-for="web"><legend>What do you already have? <small>Pick any</small></legend>
+              <label><input type="checkbox" name="content" value="Logo and brand"><span>Logo and brand</span></label>
+              <label><input type="checkbox" name="content" value="Text"><span>Text</span></label>
+              <label><input type="checkbox" name="content" value="Photos or video"><span>Photos or video</span></label>
+              <label><input type="checkbox" name="content" value="Nothing yet"><span>Nothing yet</span></label>
+            </fieldset>
+        </div>
+        <div class="step" data-step-name="Time and budget">
+          <h3 tabindex="-1">Time and budget</h3>
+            <fieldset class="seg"><legend>When do you need it?</legend>
+              <label><input type="radio" name="timing" value="As soon as possible"><span>As soon as possible</span></label>
+              <label><input type="radio" name="timing" value="In 1 to 3 months"><span>In 1 to 3 months</span></label>
+              <label><input type="radio" name="timing" value="Later than that"><span>Later than that</span></label>
+              <label><input type="radio" name="timing" value="No fixed date"><span>No fixed date</span></label>
+            </fieldset>
+            <div class="field"><label for="f-budget">Budget <small>Optional</small></label><input id="f-budget" name="budget" type="text" autocomplete="off" placeholder="An amount or a range"></div>
+            <div class="field"><label for="f-msg">Anything else we should know? <small>Optional</small></label><textarea id="f-msg" name="message" rows="4" placeholder="Links to sites you like help"></textarea></div>
+        </div>
+        <div class="step" data-step-name="About you">
+          <h3 tabindex="-1">About you</h3>
+            <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" type="text" autocomplete="name"></div>
+            <div class="field"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="f-phone">Phone or WhatsApp <small>Optional</small></label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+        </div>
+        <input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
         <p class="status" role="status"></p>
+        <div class="ask-nav">
+          <button class="btn btn-quiet back" type="button" hidden>Back</button>
+          <button class="btn next" type="submit">Next</button>
+          <span class="count"></span>
+        </div>
       </form>
+      <div class="done" tabindex="-1" hidden>
+        <h3>Thank you. Your answers are with us.</h3>
+        <p>We will reply to <span class="done-mail"></span>.</p>
+      </div>
     </div>
   </section>
 </main>
