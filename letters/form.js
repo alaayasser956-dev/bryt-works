@@ -23,7 +23,7 @@ function showStep(i, focus) {
   status.textContent = '';
   if (focus) {
     $('h3', steps[i]).focus({ preventScroll: true });
-    if (ask.getBoundingClientRect().top < 60) ask.scrollIntoView();
+    if (innerWidth < 760 || ask.getBoundingClientRect().top < 60) ask.scrollIntoView();
   }
 }
 

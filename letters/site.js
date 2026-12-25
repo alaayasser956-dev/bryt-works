@@ -12,9 +12,9 @@ calmQ.addEventListener('change', () => { calm = calmQ.matches; });
 const INK = '#0b0b0c', PAPER = '#ffffff', SUN = '#ffd60a';
 const WORD = [...'BRYTWORKS'];
 const sites = [
-  { id: 'waterkind', x: .5, bg: '#c7c8ca' },
+  { id: 'waterkind', x: .56, bg: '#c7c8ca' },
   { id: 'cinnabon', x: .76, bg: '#63cac9' },
-  { id: 'halfmade', x: .34, bg: '#a8d3f3' },
+  { id: 'halfmade', x: .4, bg: '#a8d3f3' },
   { id: 'spark', x: .62, bg: '#1f45e0' },
   { id: 'skedjual', x: .5, bg: '#b9d3e0', still: true },
 ];
@@ -24,7 +24,7 @@ const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 const css = c => `rgb(${c.map(v => Math.round(v)).join()})`;
 const mixc = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
 const lum = c => c.map(v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);
-const inkOn = (c, was) => lum(c) > (was === PAPER ? .24 : .15) ? INK : PAPER;
+const inkOn = (c, was) => lum(c) > (was === PAPER ? .24 : .185) ? INK : PAPER;
 
 /* ---------- pointer ---------- */
 const mouse = { x: -1, y: -1, on: false };
@@ -90,12 +90,19 @@ const caps = $$('.cap'), doors = $$('.door'), hint = $('.first');
 let scene = 0, dive = -1, over = -1;
 const slab = { room: rgb(PAPER) };
 
+// on phones the letters get exactly the space the text leaves
+const room4 = { first: 220, cap: 200 };
+function measure() {
+  room4.first = hint.offsetHeight + 40;
+  room4.cap = Math.max(...caps.map(c => c.offsetHeight)) + 36;
+}
+addEventListener('resize', measure); document.fonts?.ready.then(measure); measure();
 function frameOf(st) {
-  const tall = st.w < 760, pad = tall ? 16 : Math.max(24, st.w * .03125), top = tall ? 68 : 76;
-  return { tall, pad, top, gap: tall ? 6 : Math.max(8, st.w * .007) };
+  const tall = st.w < 760, pad = tall ? 16 : Math.max(24, st.w * .03125), top = tall ? 64 : 76;
+  return { tall, pad, top, gap: tall ? 5 : Math.max(8, st.w * .007) };
 }
 function heroAt(st, now) {
-  const { tall, pad, top, gap } = frameOf(st), foot = tall ? 232 : clamp(st.h * .19, 128, 180);
+  const { tall, pad, top, gap } = frameOf(st), foot = tall ? room4.first : clamp(st.h * .19, 128, 180);
   const H = st.h - top - foot, W = st.w - pad * 2;
   let mx = .5 + .42 * Math.sin(now * .00055), my = .5 + .22 * Math.sin(now * .00083), amt = .75;
   if (mouse.on && mouse.y < st.h - foot) { mx = (mouse.x - pad) / W; my = clamp((mouse.y - top) / H); amt = 1.35; }
@@ -108,16 +115,11 @@ function workAt(st, n) {
   const { tall, pad, top, gap } = frameOf(st), W = st.w - pad * 2, out = [];
   const a = flex(4, W, gap, [1, 1, 1, 1]);
   a.forEach(([x, w]) => out.push([pad + x, top, w, 0, 0]));
-  if (tall) {
-    const ph = W / 1.6, avail = st.h - top - 236, s = clamp((avail - ph - gap * 4) / 4, 18, 74);
-    let y = top;
-    for (let i = 0; i < 5; i++) { const h = i === n ? ph : s; out.push([pad, y, W, h, i === n ? 1 : 0]); y += h + gap; }
-  } else {
-    const foot = clamp(st.h * .21, 148, 200), H = st.h - top - foot;
-    const pw = Math.min(H * 1.6, W - gap * 4 - 4 * Math.max(44, W * .04)), s = (W - pw - gap * 4) / 4;
-    let x = pad;
-    for (let i = 0; i < 5; i++) { const w = i === n ? pw : s; out.push([x, top, w, H, i === n ? 1 : 0]); x += w + gap; }
-  }
+  const foot = tall ? room4.cap : clamp(st.h * .21, 128, 200), H = st.h - top - foot;
+  const slim = tall ? clamp(W * .068, 22, 40) : Math.max(44, W * .04);
+  const pw = Math.min(tall ? W : H * 1.6, W - gap * 4 - 4 * slim), s = (W - pw - gap * 4) / 4;
+  let x = pad;
+  for (let i = 0; i < 5; i++) { const w = i === n ? pw : s; out.push([x, top, w, H, i === n ? 1 : 0]); x += w + gap; }
   return out;
 }
 const one = new Stage($('#works'), (p, now, st) => {
@@ -126,9 +128,7 @@ const one = new Stage($('#works'), (p, now, st) => {
   if (calm) scene = Math.round(scene);
   const i = Math.min(4, Math.floor(scene)), f = scene - i;
   const A = i === 0 ? heroAt(st, now) : workAt(st, i - 1), B = workAt(st, i), t = hold(f);
-  // on a phone the row first drops into a staircase, then each step stretches to full width
-  const stairs = i === 0 && st.w < 760, t1 = stairs ? ease(clamp((f - .12) / .38)) : t, t2 = stairs ? ease(clamp((f - .48) / .36)) : t;
-  let g = A.map((a, n) => a.map((v, j) => lerp(v, B[n][j], n < 4 || j === 1 || j === 3 ? t1 : t2)));
+  let g = A.map((a, n) => a.map((v, j) => lerp(v, B[n][j], t)));
   if (st.intro) g = g.map((q, n) => [q[0], q[1], q[2], q[3], now - st.intro > 260 + n * 70 ? q[4] : 1]);
   return g;
 }, (st, p, now) => {
@@ -137,7 +137,7 @@ const one = new Stage($('#works'), (p, now, st) => {
   slab.room = mixc(slab.room, want, calm ? 1 : .24);
   const ink = inkOn(slab.room, st.ink);
   ctx.fillStyle = css(slab.room); ctx.fillRect(0, 0, st.w, st.h);
-  st.bg = css(slab.room); st.ink = ink;
+  st.bg = css(slab.room); st.ink = ink; if (st.bg !== st.shown) st.el.style.backgroundColor = st.shown = st.bg;
   st.l.forEach((l, i) => {
     if (l.w < .5 || l.h < .5 || l.y + l.h < 0) return;
     const path = letter(l.c, l.x, l.y, l.w, l.h, l.k), n = i - 4;
@@ -326,11 +326,15 @@ function tint() {
   const st = s === one.el ? one : s === two.el ? two : null;
   const ink = st ? st.ink : s?.dataset.ink === 'light' ? PAPER : INK;
   if (ink && root.dataset.bar !== ink) { root.dataset.bar = ink; root.style.setProperty('--bar', ink); }
+  // over scrolling text the menu sits on the section's own colour
+  const base = st || !s ? 'transparent' : getComputedStyle(s).backgroundColor;
+  if (base !== barBase) { barBase = base; root.style.setProperty('--bar-bg', base); }
   const still = calm || !idle.some(q => q.at.seen && q.at.top <= 0 && (q === one || q.at.p < .97));
   if (pause.hidden !== still) pause.hidden = still;
   if (one.ink && one.was !== one.ink) { one.was = one.ink; one.el.style.setProperty('--fg', one.ink); one.el.style.setProperty('--bg', one.ink === INK ? PAPER : INK); }
 }
 const idle = [one, two];
+let barBase = '';
 pause.addEventListener('click', () => { paused = !paused; pause.setAttribute('aria-label', paused ? 'Play motion' : 'Pause motion'); pause.classList.toggle('off', paused); });
 
 let last = performance.now();
