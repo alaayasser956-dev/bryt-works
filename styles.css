@@ -10,6 +10,7 @@
   --color-ink-2: #565b66;
   --color-rule: #d9dde4;
   --color-field: #7d8491;
+  --color-edge: rgb(22 30 48 / 0.14);
   --color-dark: #0d0f13;
   --color-dark-2: #a9afbb;
   --color-dark-rule: #343943;
@@ -306,3 +307,7 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
   .gl .contact .ask, .gl .contact .done, .pile { grid-column: 1; grid-row: auto; }
   .pile { min-height: 19rem; margin-bottom: -2rem; }
 }
+
+/* a fine edge, so a white site still reads as a screen on the white page */
+.panel a, .shot { position: relative; }
+.panel a::after, .shot::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: inherit; pointer-events: none; }

@@ -1,7 +1,7 @@
 // The 3D objects. One see-through canvas covers the window, and every object is placed over a
 // spot in the page, in pixels, so it can step out of the preview it belongs to.
 import * as T from './vendor/three.min.js';
-import { objects, studio, stool, FINISH } from './objects.js';
+import { objects, studio, stool, openRoof, FINISH } from './objects.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, canvas = $('.stage');
@@ -10,7 +10,7 @@ const still = () => reduced.matches || root.classList.contains('still-all');
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, skedjual: .84, stool: 1 };
+const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, skedjual: .84, stool: 1 };
 
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { /* the page works without it */ }
@@ -92,7 +92,7 @@ async function start() {
   const wall = window.wall, heroEl = $('.hero');
   const hero = wall.panels.map(p => actor(p.dataset.obj));
   const intro = { t: scrollY < 80 && !still() ? 0 : 99, last: 2.5 };
-  const seats = [[.1, .4], [.9, .43], [.22, .6], [.78, .6], [.06, .74], [.94, .74]];
+  const seats = [[.1, .4], [.9, .43], [.22, .6], [.78, .6], [.06, .74], [.94, .74], [.5, .62]];
 
   /* every preview further down */
   const works = $$('.show').map(el => {
@@ -111,8 +111,8 @@ async function start() {
   $$('[name=finish]').forEach(r => r.addEventListener('change', readFinish));
 
   /* the drift under the last question: push them around */
-  const pile = $('.pile'), drift = ['cinnabon', 'slowsun', 'spark', 'halfmade', 'waterkind', 'skedjual'].map((n, i) =>
-    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: [.2, .5, .8][i % 3], hy: i < 3 ? .32 : .8, z: 0, w: 0 }));
+  const pile = $('.pile'), drift = ['cinnabon', 'slowsun', 'spark', 'halfmade', 'waterkind', 'skedjual', 'ridgeline'].map((n, i) =>
+    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: i < 4 ? .13 + i * .247 : .24 + (i - 4) * .27, hy: i < 4 ? .36 : .82, z: 0, w: 0 }));
   let pileOn = false;
   $('.ask').addEventListener('change', () => { if (!still()) drift.forEach(d => { d.vy -= 160 + Math.random() * 200; d.a.vel += (d.i % 2 ? 1 : -1) * 7; }); });
 
@@ -147,7 +147,7 @@ async function start() {
         const ph = wall.panels[i].offsetHeight, away = clamp(-hr.top / (H * .7));
         const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
         if (intro.t < intro.last && !phone) {
-          // opening: all six arrive, then dive into their screens
+          // opening: they all arrive, then dive into their screens
           const s = seats[i], q = clamp((intro.t - i * .06) / .75), go = ease((intro.t - 1.15 - i * .07) / .75);
           const back = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2);
           const x = mix(s[0] * W, clamp(cx, -80, W + 80), go), y = mix(s[1] * H - scrollY, cy, go) - Math.sin(go * Math.PI) * 50;
@@ -157,6 +157,7 @@ async function start() {
         pop(a, Math.abs(d) < .42 ? 1 : 0, dt);
         const o = Math.max(0, a.out);
         if (o < .01) { a.holder.visible = a.shadow.visible = false; return; }
+        if (a.name === 'ridgeline') openRoof(a.g, quiet ? 0 : ease(.5 - Math.cos(clock * .9) * .8));
         const bob = quiet ? 0 : Math.sin(clock * 1.1 + a.k), S = ph * (phone ? .7 : .8);
         const pw = wall.panels[i].offsetWidth;
         any = place(a, cx + o * (pw * (phone ? .37 : .47)) + mouse.x * 14, cy + o * ph * (phone ? .13 : .04) + bob * 7 - away * 90, S * (.15 + .85 * o) * Math.min(1, o * 3),
@@ -172,6 +173,7 @@ async function start() {
       const f = w.el.getBoundingClientRect(), mid = (f.top + f.bottom) / 2;
       pop(a, f.top < H * .62 && f.bottom > H * .12 ? 1 : 0, dt); turn(a, dt);
       const o = Math.max(0, a.out), q = quiet ? 0 : clamp((H / 2 - mid) / H, -1, 1), bob = quiet ? 0 : Math.sin(clock * 1.2 + a.k);
+      if (a.name === 'ridgeline') openRoof(a.g, quiet ? .6 : ease(.62 + q * 1.7));
       const cx = f.left + f.width / 2, x = mix(cx, r.left + r.width / 2, o), y = mix(mid, r.top + r.height / 2, o) - q * r.height * .22 + bob * 6;
       any = place(a, x, y, r.height * .98 * o, { rx: -q * .5 + mouse.y * .1, ry: q * 1.7 * w.side + mouse.x * .3 + (1 - o) * -3 * w.side, rz: bob * .04 - q * .12 * w.side, shadow: clamp(o) * .9, z: 160 }) || any;
     });
@@ -192,7 +194,7 @@ async function start() {
     {
       const r = pile.getBoundingClientRect(), near = r.height && r.top < H * 1.05 && r.bottom > -40;
       if (near) {
-        const s = Math.min(r.width * .27, r.height * .4), R = s * .5;
+        const s = Math.min(r.width * .23, r.height * .36), R = s * .5;
         if (!pileOn) { pileOn = true; drift.forEach(d => { d.x = d.hx * r.width; d.y = quiet ? d.hy * r.height : r.height + 200 + d.i * 60; d.vx = d.vy = 0; d.a.spin = quiet ? 0 : -5; }); }
         const mx = mouse.px - r.left, my = mouse.py - r.top;
         if (quiet) drift.forEach(d => { d.x = d.hx * r.width; d.y = d.hy * r.height; });

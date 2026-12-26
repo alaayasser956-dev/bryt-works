@@ -1,4 +1,4 @@
-// Six objects, one from every site. Each is modelled here in code and stands about one unit tall.
+// Seven objects, one from every site. Each is modelled here in code and stands about one unit tall.
 import * as T from './vendor/three.min.js';
 
 const std = o => new T.MeshPhysicalMaterial(o);
@@ -140,13 +140,64 @@ function calendar() {
   return [g, [.12, -.45, .06]];
 }
 
+/* ---------- the house for Ridgeline. Its roof comes apart in layers ---------- */
+function drawn(w, h, paint) { const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.wrapS = t.wrapT = T.RepeatWrapping; return t; }
+function house() {
+  const g = new T.Group(), L = 1, D = .64, WH = .5, RISE = .35, Y = -.48;
+  let seed = 7; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const courses = (cols, rows, joint, shades) => drawn(512, 512, (x, w, h) => {
+    x.fillStyle = joint; x.fillRect(0, 0, w, h); const bw = w / cols, bh = h / rows;
+    for (let r = 0; r < rows; r++) for (let c = -1; c < cols; c++) { x.fillStyle = shades[Math.floor(rnd() * shades.length)]; x.fillRect((c + (r % 2) / 2) * bw + 1, r * bh + 1, bw - 2, bh - 2); if (c < 0 && r % 2) x.fillRect((cols - .5) * bw + 1, r * bh + 1, bw - 2, bh - 2); }
+  });
+  const brickTex = courses(8, 20, '#cdbfa6', ['#dccbaa', '#d3c09c', '#e2d3b5', '#cdb891', '#d9c7a4']);
+  const slateTex = courses(14, 14, '#2c2f36', ['#4a4e58', '#424650', '#535762', '#3d414b', '#4d4c59']);
+  const brick = (u, v) => { const t = brickTex.clone(); t.repeat.set(u, v); return std({ map: t, color: 0xc6c5c5, roughness: .95, envMapIntensity: .85 }); };
+  const slate = std({ map: slateTex, color: 0xb9bcc4, roughness: .7 }); slateTex.repeat.set(2, 1);
+  const white = std({ color: 0xf4f4f0, roughness: .5 }), wood = std({ color: 0xd9ab6c, roughness: .7 }), dark = std({ color: 0x1b1e24, roughness: .4 });
+  const box = (w, h, d, m, x, y, z, to = g) => { const o = mesh(new T.BoxGeometry(w, h, d), m, x, y, z); to.add(o); return o; };
+  const side = brick(1.6, 1.25), front = brick(2.5, 1.25);
+  box(L, WH, D, [side, side, wood, wood, front, front], 0, Y + WH / 2, 0);
+  box(L + .03, .03, D + .03, std({ color: 0xc9bfae, roughness: .9 }), 0, Y + .005, 0);
+  // gable ends
+  const tri = new T.Shape(); tri.moveTo(-D / 2, 0); tri.lineTo(D / 2, 0); tri.lineTo(0, RISE);
+  const gm = brick(2.5, 2.5);
+  [-1, 1].forEach(s => { const o = mesh(new T.ExtrudeGeometry(tri, { depth: .03, bevelEnabled: false }), gm, s > 0 ? L / 2 - .03 : -L / 2, Y + WH, 0); o.rotation.y = Math.PI / 2; g.add(o); });
+  // sash windows and a door
+  const sash = drawn(128, 176, (x, w, h) => { x.fillStyle = '#f4f4f0'; x.fillRect(0, 0, w, h); for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#22344a'); gr.addColorStop(1, '#0c1622'); x.fillStyle = gr; x.fillRect(12 + c * 36, 12 + r * 39 + (r > 1 ? 4 : 0), 32, 35); } });
+  const glass = std({ map: sash, roughness: .2, clearcoat: .6 }), wg = new T.BoxGeometry(.125, .17, .012);
+  const win = (x, y, z, ry) => { const o = mesh(wg, [white, white, white, white, glass, glass], x, Y + y, z); o.rotation.y = ry; g.add(o); const s = mesh(new T.BoxGeometry(.15, .016, .035), white, x, Y + y - .093, z); s.rotation.y = ry; g.add(s); };
+  [1, -1].forEach(s => { const z = s * (D / 2 + .004), ry = s > 0 ? 0 : Math.PI; [-.32, 0, .32].forEach(x => win(x, .37, z, ry)); [-.32, .32].forEach(x => win(x, .14, z, ry)); });
+  [1, -1].forEach(s => [.14, .37].forEach(y => win(s * (L / 2 + .004), y, 0, s * Math.PI / 2)));
+  box(.13, .235, .012, white, 0, Y + .125, D / 2 + .004); box(.098, .205, .016, std({ color: 0x14283c, roughness: .35, clearcoat: .6 }), 0, Y + .112, D / 2 + .008);
+  box(.19, .016, .07, white, 0, Y + .252, D / 2 + .034); box(.17, .02, .07, white, 0, Y + .01, D / 2 + .04);
+  // roof: rafters stay, everything above them lifts
+  const run = Math.hypot(D / 2, RISE), a = Math.atan2(RISE, D / 2), over = .045;
+  const layer = name => { const o = new T.Group(); o.name = name; o.position.y = 0; g.add(o); return o; };
+  const slope = (to, w, len, th, m, up, along = 0, x = 0) => [1, -1].forEach(s => {
+    const mid = run / 2 + over / 2 - along, o = box(w, th, len, m, x, Y + WH + RISE - Math.sin(a) * mid + Math.cos(a) * up, s * (Math.cos(a) * mid + Math.sin(a) * up), to); o.rotation.x = s * a; return o; });
+  for (let i = 0; i < 11; i++) slope(g, .018, run, .03, wood, .0, over / 2, -L / 2 + .06 + i * (L - .12) / 10);
+  const felt = layer('l1'), batten = layer('l2'), top = layer('l3'), cap = layer('l4');
+  slope(felt, L + .02, run + over, .006, std({ color: 0x8b93a0, roughness: .8 }), .022);
+  for (let i = 0; i < 9; i++) slope(batten, L + .02, .012, .01, wood, .03, (i - 4) * (run / 8.4));
+  slope(top, L + .06, run + over, .018, [slate, slate, slate, slate, slate, slate], .046);
+  [1, -1].forEach(s => slope(top, .014, run + over, .05, white, .03, 0, s * (L / 2 + .032)));
+  [1, -1].forEach(s => { const o = mesh(new T.CylinderGeometry(.014, .014, L + .07, 12), dark, 0, Y + WH - .035, s * (D / 2 + .05)); o.rotation.z = Math.PI / 2; g.add(o); });
+  g.add(mesh(new T.CylinderGeometry(.01, .01, WH - .05, 10), dark, L / 2 - .02, Y + WH / 2 - .02, D / 2 + .02));
+  const ridge = mesh(new T.CylinderGeometry(.02, .02, L + .07, 16), dark, 0, Y + WH + RISE + .062, 0); ridge.rotation.set(0, 0, Math.PI / 2); cap.add(ridge);
+  box(.15, .3, .13, brick(.5, .8), -.26, Y + WH + RISE + .07, 0, cap); box(.175, .025, .155, white, -.26, Y + WH + RISE + .225, 0, cap); box(.2, .03, .18, dark, -.26, Y + WH + RISE - .06, 0, cap);
+  const clay = std({ color: 0xc0643a, roughness: .8 }); [-.035, .035].forEach(d => cap.add(mesh(new T.CylinderGeometry(.022, .027, .085, 20), clay, -.26 + d, Y + WH + RISE + .275, 0)));
+  return [g, [.2, -.55, 0]];
+}
+// k runs from a finished roof to one spread out in the air
+export function openRoof(g, k) { [.07, .16, .27, .4].forEach((h, i) => { g.getObjectByName('l' + (i + 1)).position.y = h * k; }); }
+
 /* ---------- build them once ---------- */
 export async function objects() {
   const wrap = ([o, tilt]) => { const g = new T.Group(); g.add(o); g.userData.tilt = tilt; return g; };
   const load = n => new Promise(r => new T.TextureLoader().load(`assets/label-${n}.webp`, r, undefined, () => r(null)));
   const [w, s] = await Promise.all([load('waterkind'), load('slowsun')]);
   await document.fonts?.load?.('700 92px Onest').catch(() => {});
-  const out = { cinnabon: bun(), slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), skedjual: calendar() };
+  const out = { cinnabon: bun(), slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), ridgeline: house(), skedjual: calendar() };
   // `tilt` is the pose each object looks best in
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, wrap(v)]));
 }
