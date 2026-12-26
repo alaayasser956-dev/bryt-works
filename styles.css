@@ -94,13 +94,12 @@ a { color: inherit; }
 .ring { --w: min(82vw, 70svh, 720px); }
 .ring-scene { display: flex; gap: var(--space-md); padding: 0 var(--space-md); list-style: none; overflow-x: auto; }
 .panel { flex: none; width: var(--w); aspect-ratio: 16 / 10; }
-.panel a { display: block; height: 100%; border-radius: var(--radius-frame); overflow: hidden; background: var(--color-tint); -webkit-user-drag: none; }
+.panel .screen { display: block; height: 100%; border-radius: var(--radius-frame); overflow: hidden; background: var(--color-tint); -webkit-user-drag: none; }
 .panel video { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .js .ring { position: relative; height: calc(var(--w) * 0.625); perspective: calc(var(--w) * 2.1); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 .js .ring.drag { cursor: grabbing; }
 .js .ring-scene { position: absolute; inset: 0; display: block; padding: 0; overflow: visible; transform-style: preserve-3d; pointer-events: none; }
 .js .panel { pointer-events: auto; position: absolute; left: 50%; margin-left: calc(var(--w) / -2); backface-visibility: hidden; will-change: transform; }
-.panel a:focus-visible { outline-offset: 5px; }
 .ring-bar { display: flex; align-items: center; justify-content: center; gap: var(--space-xs); padding-inline: var(--space-md); }
 html:not(.js) .ring-bar { display: none; }
 .ring-cap { display: flex; flex-direction: column; justify-content: center; width: 13rem; min-height: 3rem; text-align: center; line-height: 1.3; }
@@ -309,5 +308,5 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bo
 }
 
 /* a fine edge, so a white site still reads as a screen on the white page */
-.panel a, .shot { position: relative; }
-.panel a::after, .shot::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: inherit; pointer-events: none; }
+.panel .screen, .shot { position: relative; }
+.panel .screen::after, .shot::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--color-edge); border-radius: inherit; pointer-events: none; }

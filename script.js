@@ -27,7 +27,7 @@ $$('video').forEach(v => seen.observe(v));
 /* ---------- the wall ---------- */
 const ring = $('.ring'), panels = $$('.panel'), n = panels.length;
 const STEP = 37; // degrees between screens
-let pos = still ? 0 : -1.6, target = 0, drag = null, moved = 0, hover = false, focus = false;
+let pos = still ? 0 : -1.6, target = 0, drag = null, moved = 0, hover = false;
 let ringSeen = true, last = 0, R = 0, current = -1, idle = 0;
 const wrap = d => ((d + n / 2) % n + n) % n - n / 2;
 
@@ -52,7 +52,7 @@ function draw() {
 function tick(t) {
   const dt = Math.min(50, t - last || 16); last = t;
   if (ringSeen) {
-    if (!still && !drag && !hover && !focus) {
+    if (!still && !drag && !hover) {
       idle += dt;
       if (idle > 4200) { target = Math.round(target) + 1; idle = 0; }
     }
@@ -83,15 +83,9 @@ const drop = e => {
 };
 addEventListener('pointerup', drop);
 addEventListener('pointercancel', drop);
-ring.addEventListener('click', e => { if (moved > 6) { e.preventDefault(); e.stopPropagation(); } moved = 0; }, true);
 ring.addEventListener('dragstart', e => e.preventDefault());
 ring.addEventListener('pointerenter', e => { hover = e.pointerType === 'mouse'; });
 ring.addEventListener('pointerleave', () => { hover = false; idle = 0; });
-panels.forEach((p, i) => p.addEventListener('focusin', () => {
-  if (!p.firstElementChild.matches(':focus-visible')) return;
-  focus = true; ring.scrollLeft = 0; go(target + wrap(i - target));
-}));
-ring.addEventListener('focusout', () => { focus = false; idle = 0; });
 $$('[data-step]').forEach(b => b.addEventListener('click', () => go(Math.round(target) + +b.dataset.step)));
 new IntersectionObserver(([e]) => { ringSeen = e.isIntersecting; }).observe(ring);
 addEventListener('resize', () => { measure(); draw(); });
