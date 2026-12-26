@@ -13,6 +13,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
+<canvas class="stage" aria-hidden="true"></canvas>
 <header class="nav">
   <div class="wrap nav-in">
     <a class="mark" href="#top">BRYT WORKS</a>
@@ -37,27 +38,32 @@
     </div>
     <div class="ring" role="group" aria-label="Websites we built">
       <ul class="ring-scene">
-        <li class="panel" data-name="Cinnabon Egypt" data-note="Unofficial concept" data-line="Scroll to roll the dough, bake it and pour the frosting.">
+        <li class="panel" data-obj="cinnabon" data-name="Cinnabon Egypt" data-note="Unofficial concept" data-line="Scroll to roll the dough, bake it and pour the frosting.">
           <a href="https://alaayasser956-dev.github.io/cinnabon-egypt-3d/" target="_blank" rel="noopener" draggable="false" aria-label="Cinnabon Egypt, unofficial concept. Opens the site in a new tab">
             <video muted loop playsinline preload="none" poster="assets/cinnabon.jpg" data-src="assets/cinnabon.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
         </li>
-        <li class="panel" data-name="Spark" data-note="" data-line="Follow the star out of the logo and through four worlds.">
+        <li class="panel" data-obj="spark" data-name="Spark" data-note="" data-line="Follow the star out of the logo and through four worlds.">
           <a href="https://spark-water.vercel.app/" target="_blank" rel="noopener" draggable="false" aria-label="Spark. Opens the site in a new tab">
             <video muted loop playsinline preload="none" poster="assets/spark.jpg" data-src="assets/spark.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
         </li>
-        <li class="panel" data-name="Waterkind" data-note="Unofficial concept" data-line="A can you hold to open, and a page that drinks as you scroll.">
+        <li class="panel" data-obj="slowsun" data-name="Slowsun" data-note="Concept" data-line="Four cans, one sunset. Scroll and the hour changes.">
+          <a href="https://alaayasser956-dev.github.io/slowsun/" target="_blank" rel="noopener" draggable="false" aria-label="Slowsun, concept. Opens the site in a new tab">
+            <video muted loop playsinline preload="none" poster="assets/slowsun.jpg" data-src="assets/slowsun.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
+          </a>
+        </li>
+        <li class="panel" data-obj="waterkind" data-name="Waterkind" data-note="Unofficial concept" data-line="A can you hold to open, and a page that drinks as you scroll.">
           <a href="https://alaayasser956-dev.github.io/waterkind-concept/?v=3" target="_blank" rel="noopener" draggable="false" aria-label="Waterkind, unofficial concept. Opens the site in a new tab">
             <video muted loop playsinline preload="none" poster="assets/waterkind.jpg" data-src="assets/waterkind.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
         </li>
-        <li class="panel" data-name="Skedjual" data-note="" data-line="Bookings, clients and team in one dashboard.">
+        <li class="panel" data-obj="skedjual" data-name="Skedjual" data-note="" data-line="Bookings, clients and team in one dashboard.">
           <a href="https://skedjual.com" target="_blank" rel="noopener" draggable="false" aria-label="Skedjual. Opens the site in a new tab">
             <video muted loop playsinline preload="none" poster="assets/skedjual.jpg" data-src="assets/skedjual.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
         </li>
-        <li class="panel" data-name="Halfmade" data-note="" data-line="Build the stool on screen before it goes in the bag.">
+        <li class="panel" data-obj="halfmade" data-name="Halfmade" data-note="" data-line="Build the stool on screen before it goes in the bag.">
           <a href="https://alaayasser956-dev.github.io/halfmade/#build-nine" target="_blank" rel="noopener" draggable="false" aria-label="Halfmade. Opens the site in a new tab">
             <video muted loop playsinline preload="none" poster="assets/halfmade.jpg" data-src="assets/halfmade.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
@@ -76,13 +82,16 @@
     <div class="wrap">
       <div class="head">
         <h2>3D websites that move as you scroll</h2>
-        <p>The product is modelled in 3D and scrolling plays the scene. Click any preview to open the site.</p>
+        <p>The product is modelled in 3D and scrolling plays the scene. Drag an object to turn it, or click a preview to open its site.</p>
       </div>
-      <article class="work ">
+      <article class="work big right">
+        <div class="show">
         <div class="frame" data-live="https://alaayasser956-dev.github.io/cinnabon-egypt-3d/" data-title="Cinnabon Egypt">
           <a class="shot" href="https://alaayasser956-dev.github.io/cinnabon-egypt-3d/" target="_blank" rel="noopener" aria-label="Visit Cinnabon Egypt, unofficial concept. Opens in a new tab">
             <video muted loop playsinline preload="none" poster="assets/cinnabon.jpg" data-src="assets/cinnabon.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
+        </div>
+        <div class="grab" data-obj="cinnabon" aria-hidden="true"></div>
         </div>
         <div class="work-row">
           <div class="work-text">
@@ -95,11 +104,34 @@
           </div>
         </div>
       </article>
-      <article class="work ">
+      <article class="work big left">
+        <div class="show">
+        <div class="frame" data-live="https://alaayasser956-dev.github.io/slowsun/" data-title="Slowsun">
+          <a class="shot" href="https://alaayasser956-dev.github.io/slowsun/" target="_blank" rel="noopener" aria-label="Visit Slowsun, concept. Opens in a new tab">
+            <video muted loop playsinline preload="none" poster="assets/slowsun.jpg" data-src="assets/slowsun.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
+          </a>
+        </div>
+        <div class="grab" data-obj="slowsun" aria-hidden="true"></div>
+        </div>
+        <div class="work-row">
+          <div class="work-text">
+            <div class="work-name"><h3>Slowsun</h3><span class="note">Concept</span></div>
+            <p>Four cans, one sunset. Scroll and the hour changes.</p>
+          </div>
+          <div class="work-actions">
+            <button class="link try" type="button" aria-pressed="false" aria-label="Try Slowsun here" hidden>Try it here</button>
+            <a class="btn btn-quiet" href="https://alaayasser956-dev.github.io/slowsun/" target="_blank" rel="noopener" aria-label="Visit Slowsun, concept. Opens in a new tab">Visit site</a>
+          </div>
+        </div>
+      </article>
+      <article class="work big right">
+        <div class="show">
         <div class="frame" data-live="https://alaayasser956-dev.github.io/waterkind-concept/?v=3" data-title="Waterkind">
           <a class="shot" href="https://alaayasser956-dev.github.io/waterkind-concept/?v=3" target="_blank" rel="noopener" aria-label="Visit Waterkind, unofficial concept. Opens in a new tab">
             <video muted loop playsinline preload="none" poster="assets/waterkind.jpg" data-src="assets/waterkind.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
+        </div>
+        <div class="grab" data-obj="waterkind" aria-hidden="true"></div>
         </div>
         <div class="work-row">
           <div class="work-text">
@@ -113,11 +145,14 @@
         </div>
       </article>
       <div class="pair">
-      <article class="work small">
+      <article class="work small right">
+        <div class="show">
         <div class="frame" data-live="https://spark-water.vercel.app/" data-title="Spark">
           <a class="shot" href="https://spark-water.vercel.app/" target="_blank" rel="noopener" aria-label="Visit Spark. Opens in a new tab">
             <video muted loop playsinline preload="none" poster="assets/spark.jpg" data-src="assets/spark.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
+        </div>
+        <div class="grab" data-obj="spark" aria-hidden="true"></div>
         </div>
         <div class="work-row">
           <div class="work-text">
@@ -130,11 +165,14 @@
           </div>
         </div>
       </article>
-      <article class="work small">
+      <article class="work small right">
+        <div class="show">
         <div class="frame" data-live="https://alaayasser956-dev.github.io/halfmade/#build-nine" data-title="Halfmade">
           <a class="shot" href="https://alaayasser956-dev.github.io/halfmade/#build-nine" target="_blank" rel="noopener" aria-label="Visit Halfmade. Opens in a new tab">
             <video muted loop playsinline preload="none" poster="assets/halfmade.jpg" data-src="assets/halfmade.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
+        </div>
+        <div class="grab" data-obj="halfmade" aria-hidden="true"></div>
         </div>
         <div class="work-row">
           <div class="work-text">
@@ -155,7 +193,7 @@
     <div class="wrap">
       <div class="head">
         <h2>Full websites you can edit yourself</h2>
-        <p>You get the pages, the backend and a CMS to run them. Try it: change the product and watch its page.</p>
+        <p>You get the pages, the backend and a CMS to run them. Try it: change the stool and watch its page.</p>
       </div>
       <div class="cms">
         <form class="cms-edit" aria-label="Product editor demo" onsubmit="return false">
@@ -167,10 +205,12 @@
             <label><input type="radio" name="finish" value="natural"><span class="sw sw-natural"></span>Natural</label>
             <label><input type="radio" name="finish" value="plum"><span class="sw sw-plum"></span>Plum</label>
           </fieldset>
+          <div class="field"><label for="c-tall">Height</label><input id="c-tall" type="range" min="45" max="75" value="65"></div>
           <label class="switch"><span>In stock</span><input id="c-stock" type="checkbox" role="switch" checked><i aria-hidden="true"></i></label>
         </form>
         <div class="cms-page" aria-live="off">
           <div class="cms-img">
+            <div class="grab" data-obj="stool" aria-hidden="true"></div>
             <img src="assets/stool-tomato.jpg" data-f="tomato" alt="The Nine stool, built in 3D" class="on" width="1500" height="930">
             <img src="assets/stool-natural.jpg" data-f="natural" alt="" width="1500" height="930">
             <img src="assets/stool-plum.jpg" data-f="plum" alt="" width="1500" height="930">
@@ -178,7 +218,7 @@
           <div class="cms-copy">
             <p class="p-name" id="o-name">Nine</p>
             <p class="p-line" id="o-line">Four legs, one seat, no tools at all.</p>
-            <p class="p-buy"><span id="o-price">$49</span><span id="o-stock">In stock</span></p>
+            <p class="p-buy"><span id="o-price">$49</span><span id="o-tall">65 cm tall</span><span id="o-stock">In stock</span></p>
           </div>
         </div>
       </div>
@@ -192,11 +232,14 @@
         <h2>Software systems for the working day</h2>
         <p>Dashboards, bookings and client records, built around how your team already works.</p>
       </div>
-      <article class="work ">
+      <article class="work big right">
+        <div class="show">
         <div class="frame" data-live="https://skedjual.com" data-title="Skedjual">
           <a class="shot" href="https://skedjual.com" target="_blank" rel="noopener" aria-label="Visit Skedjual. Opens in a new tab">
             <video muted loop playsinline preload="none" poster="assets/skedjual.jpg" data-src="assets/skedjual.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
           </a>
+        </div>
+        <div class="grab" data-obj="skedjual" aria-hidden="true"></div>
         </div>
         <div class="work-row">
           <div class="work-text">
@@ -299,6 +342,7 @@
         <h3>Thank you. Your answers are with us.</h3>
         <p>We will reply to <span class="done-mail"></span>.</p>
       </div>
+      <div class="pile" aria-hidden="true"></div>
     </div>
   </section>
 </main>
@@ -306,9 +350,10 @@
 <footer class="foot">
   <div class="wrap foot-in">
     <p class="foot-mark">BRYT WORKS</p>
-    <p class="legal">The Cinnabon and Waterkind websites shown here are unofficial design concepts. They were not commissioned, approved or endorsed by Cinnabon or Waterkind. Their names, logos and product images belong to their owners.</p>
+    <p class="legal">The Cinnabon and Waterkind websites shown here are unofficial design concepts. They were not commissioned, approved or endorsed by Cinnabon or Waterkind. Their names, logos and product images belong to their owners. Slowsun is a concept drink and is not sold.</p>
   </div>
 </footer>
 <script src="script.js"></script>
+<script type="module" src="stage.js"></script>
 </body>
 </html>

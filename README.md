@@ -1,7 +1,12 @@
-# BRYT WORKS website
+# BRYT WORKS
 
-Static site: `index.html`, `styles.css`, `script.js`, `assets/`. No build step. Upload the folder to any host.
+The BRYT WORKS website. Every site in the portfolio has an object modelled in 3D.
 
-- **Contact form:** delivered by Web3Forms. Put one access key per inbox in `FORM_KEYS` at the top of `script.js`. Until then the form tells visitors nothing was sent.
-- **Previews:** each site has `assets/<name>.mp4` and a `.jpg` first frame. Replace both to update one.
-- **Font:** Onest, open licence, in `assets/`.
+- `index.html`, `styles.css`, `script.js`: the page, the wall of previews, the CMS demo and the form
+- `objects.js`: the six 3D objects, built in code
+- `stage.js`: places the objects over the page and moves them
+- `vendor/three.min.js`: three.js (MIT, licence alongside)
+
+`letters/` is a separate design with its own files.
+
+No build step. Serve the folder with any web server. The form is not connected: add one Web3Forms key per inbox at the top of `script.js`.

@@ -97,6 +97,9 @@ new IntersectionObserver(([e]) => { ringSeen = e.isIntersecting; }).observe(ring
 addEventListener('resize', () => { measure(); draw(); });
 measure(); draw(); requestAnimationFrame(tick);
 
+// what the 3D stage needs to know about the wall
+window.wall = { panels, offset: i => wrap(i - pos) };
+
 /* ---------- pause everything ---------- */
 const motion = $('.motion');
 function setStill(v) {
@@ -104,6 +107,7 @@ function setStill(v) {
   motion.classList.toggle('still', v);
   motion.setAttribute('aria-label', v ? 'Play all motion' : 'Pause all motion');
   $$('video').forEach(syncVideo);
+  document.documentElement.classList.toggle('still-all', v);
 }
 motion.addEventListener('click', () => setStill(!still));
 setStill(still);
@@ -136,10 +140,27 @@ $$('.try').forEach(btn => {
   });
 });
 
+/* ---------- headings rise word by word ---------- */
+$$('h1, h2').forEach(h => {
+  let i = 0;
+  h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(' ');
+});
+const risen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); risen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
+$$('.hero-text, .head, .work-row, .facts').forEach(x => risen.observe(x));
+
+/* ---------- the menu marks where you are ---------- */
+const links = $$('.nav nav a');
+const here = new IntersectionObserver(es => es.forEach(e => {
+  const a = links.find(l => l.hash === '#' + e.target.id);
+  if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
+}), { rootMargin: '-45% 0px -54% 0px' });
+$$('.sec').forEach(s => here.observe(s));
+
 /* ---------- cms demo ---------- */
 const bind = (from, to, fmt = v => v) => $(from).addEventListener('input', e => { $(to).textContent = fmt(e.target.value); });
 bind('#c-name', '#o-name');
 bind('#c-line', '#o-line');
+bind('#c-tall', '#o-tall', v => v + ' cm tall');
 bind('#c-price', '#o-price', v => v === '' ? '' : '$' + Math.max(0, +v).toLocaleString('en-US'));
 $('#c-stock').addEventListener('change', e => { $('#o-stock').textContent = e.target.checked ? 'In stock' : 'Sold out'; });
 $$('[name=finish]').forEach(r => r.addEventListener('change', () => {

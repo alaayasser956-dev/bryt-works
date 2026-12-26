@@ -125,7 +125,7 @@ html:not(.js) .ring-bar { display: none; }
 .work + .work, .work + .pair { margin-top: var(--space-2xl); }
 .pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-2xl) var(--space-col); }
 .pair .work { margin-top: 0; }
-.frame { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius-frame); overflow: hidden; background: var(--color-tint); transform-origin: 50% 100%; }
+.frame { position: relative; aspect-ratio: 16 / 10; border-radius: var(--radius-frame); overflow: hidden; background: var(--color-tint); transform-origin: 50% 60%; }
 .shot { display: block; height: 100%; border-radius: inherit; }
 .shot:focus-visible { outline-offset: -5px; }
 .shot video { width: 100%; height: 100%; object-fit: cover; }
@@ -210,16 +210,13 @@ dd { max-width: 34ch; margin-top: var(--space-xs); }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .hero-text > * { animation: rise 1s var(--ease) both; }
+  .hero-text > :not(h1) { animation: rise 1s var(--ease) both; }
   .hero-text > :nth-child(2) { animation-delay: 0.09s; }
   .hero-text > :nth-child(3) { animation-delay: 0.18s; }
   @keyframes rise { from { opacity: 0; transform: translateY(28px); } }
   @supports (animation-timeline: view()) {
-    .frame:not(.live) { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
-    .head { animation: lift linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
     .cms-page { animation: grow linear both; animation-timeline: view(); animation-range: entry 0% cover 38%; }
     @keyframes grow { from { transform: scale(0.86); } }
-    @keyframes lift { from { opacity: 0.15; transform: translateY(56px); } }
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -245,4 +242,67 @@ small { font-size: inherit; font-weight: 400; color: var(--color-ink-2); }
 @media (prefers-reduced-motion: no-preference) {
   .step.moved { animation: step-in 0.5s var(--ease); }
   @keyframes step-in { from { opacity: 0; transform: translateX(28px); } }
+}
+
+/* the 3D objects are drawn on one clear sheet over the page */
+.stage { position: fixed; inset: 0; z-index: 15; width: 100%; height: 100%; pointer-events: none; }
+html:not(.gl) .stage, html:not(.gl) .grab, html:not(.gl) .pile { display: none; }
+.show { position: relative; }
+.grab { position: absolute; z-index: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.grab:active { cursor: grabbing; }
+.show:has(.live) .grab { display: none; }
+
+/* big previews fit the screen whole and leave room for the object beside them */
+.big { --fw: max(60%, min(100% - clamp(7rem, 17vw, 15rem), (100svh - var(--nav-h) - 11rem) * 1.6)); max-width: 100%; }
+.big .show { display: grid; }
+.big .frame { width: var(--fw); min-width: 60%; }
+.big .grab { width: calc(var(--fw) * 0.4); aspect-ratio: 0.8; bottom: 3%; left: calc(var(--fw) - var(--fw) * 0.14); }
+.big.left .frame { justify-self: end; }
+.big.left .grab { left: auto; right: calc(var(--fw) - var(--fw) * 0.14); }
+.big.left .work-row { width: var(--fw); min-width: 60%; margin-left: auto; }
+.big.right .work-row { width: var(--fw); min-width: 60%; }
+.work.big + .work.big { margin-top: clamp(6rem, 13vw, 11rem); }
+.work.big + .pair { margin-top: clamp(6rem, 13vw, 11rem); }
+.small .grab { width: 36%; aspect-ratio: 0.8; right: 2%; bottom: -8%; }
+.frame.live { transform: none !important; }
+
+/* words rise out of a mask */
+.w { display: inline-block; overflow: clip; overflow-clip-margin: 0; padding: 0.08em 0.06em 0.16em; margin: -0.08em -0.06em -0.16em; vertical-align: top; }
+.w > span { display: inline-block; }
+.nav nav a { position: relative; }
+.nav nav a::after { content: ""; position: absolute; inset: auto 0 8px; height: 2px; border-radius: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; }
+.nav nav a[aria-current]::after { transform: none; }
+.nav nav a:hover { text-decoration: none; }
+.nav nav a:hover::after { transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .nav nav a::after { transition: transform 0.45s var(--ease); }
+  .js .w > span { transform: translateY(118%) rotate(5deg); transform-origin: 0 100%; transition: transform 1s var(--ease) calc(var(--i) * 70ms); }
+  .js .in .w > span { transform: none; }
+  .js .head p, .js .work-row, .js .facts { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease) 0.25s, transform 0.9s var(--ease) 0.25s; }
+  .js .head.in p, .js .work-row.in, .js .facts.in { opacity: 1; transform: none; }
+}
+
+/* the editor's stool turns in the hand, and grows */
+.cms-img .grab { inset: 4% 8% 0; }
+.gl .cms-img img { display: none; }
+input[type="range"] { -webkit-appearance: none; appearance: none; padding: 0; min-height: 44px; border: 0; background: none; cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: var(--color-rule); }
+input[type="range"]::-moz-range-track { height: 6px; border-radius: 6px; background: var(--color-rule); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -12px; border: 0; border-radius: 28px; background: var(--color-ink); }
+input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 28px; background: var(--color-ink); }
+
+/* the objects drift under the last question */
+.gl .contact { grid-template-rows: auto 1fr; }
+.gl .contact .ask, .gl .contact .done { grid-column: 2; grid-row: 1 / span 2; }
+.pile { grid-column: 1; grid-row: 2; min-height: clamp(20rem, 48svh, 27rem); }
+
+@media (max-width: 760px) {
+  .big { --fw: 100%; }
+  .big .frame, .big .work-row { min-width: 0; }
+  .big .grab, .big.left .grab { width: 42%; left: auto; right: -2%; bottom: -20%; }
+  .big .work-row, .small .work-row { margin-top: clamp(3.25rem, 16vw, 4.5rem); }
+  .small .grab { width: 40%; right: -2%; bottom: -20%; }
+  .gl .contact { grid-template-rows: none; }
+  .gl .contact .ask, .gl .contact .done, .pile { grid-column: 1; grid-row: auto; }
+  .pile { min-height: 19rem; margin-bottom: -2rem; }
 }
