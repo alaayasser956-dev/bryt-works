@@ -1,7 +1,7 @@
 // The 3D objects. One see-through canvas covers the window, and every object is placed over a
 // spot in the page, in pixels, so it can step out of the preview it belongs to.
 import * as T from './vendor/three.min.js';
-import { objects, studio, openRoof, version, lamp, light, phones, vase, GLAZE } from './objects.js';
+import { objects, studio, openRoof, version, lamp, light, phones, vase, GLAZE } from './objects.js?v=202612270111';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, canvas = $('.stage');
