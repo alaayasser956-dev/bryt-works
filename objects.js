@@ -189,11 +189,71 @@ function house() {
 // k runs from a finished roof to one spread out in the air
 export function openRoof(g, k) { [.07, .16, .27, .4].forEach((h, i) => { g.getObjectByName('l' + (i + 1)).position.y = h * k; }); }
 
+/* ---------- the island green for Maray ---------- */
+function island() {
+  const g = new T.Group(), flat = (m, x, y, z, rx = 1, rz = 1) => { m.position.set(x, y, z); m.scale.set(rx, 1, rz); g.add(m); return m; };
+  let seed = 11; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const turf = (a, b, n) => drawn(512, 512, (x, w, h) => { x.fillStyle = a; x.fillRect(0, 0, w, h); if (n) for (let i = 0; i < n; i += 2) { x.fillStyle = b; x.fillRect(i * w / n, 0, w / n, h); } for (let i = 0; i < 9000; i++) { x.fillStyle = rnd() > .5 ? 'rgba(255,255,200,.07)' : 'rgba(10,50,10,.09)'; x.fillRect(rnd() * w, rnd() * h, 2, 3); } });
+  const rough = std({ map: turf('#4a6b28', '#4a6b28', 0), roughness: .95 }), green = std({ map: turf('#6d9436', '#62882f', 0), roughness: .9 });
+  const sand = std({ color: 0xefdcb0, roughness: 1 }), stone = [0xb9ab93, 0xa89a82, 0xc8bca6, 0x978a75].map(c => std({ color: c, roughness: .95 })), wood = std({ color: 0x9a6a43, roughness: .75 }), white = std({ color: 0xf6f4ee, roughness: .4 });
+  // the island is an oval, a little lower at the front
+  const A = .5, B = .36;
+  flat(lathe([[0, -.05], [.44, -.05], [.475, .02], [.47, .045], [.44, .055], [0, .058]], rough, 96), 0, 0, 0, 1, B / A);
+  flat(lathe([[.345, -.004], [.33, 0], [0, 0]], green, 80), -.03, .064, -.01, 1, .7);
+  // a stone wall, two courses round the edge
+  const rock = new T.SphereGeometry(.034, 9, 7);
+  [[-.012, 60], [-.058, 56]].forEach(([y, n], c) => { for (let i = 0; i < n; i++) { const t = (i + c / 2) / n * TAU, m = mesh(rock, stone[Math.floor(rnd() * 4)], Math.cos(t) * (A - .018 + rnd() * .012), y, Math.sin(t) * (B - .018 + rnd() * .012)); m.scale.set(1 + rnd() * .3, .78, .9); m.rotation.y = -t + Math.PI / 2; g.add(m); } });
+  // bunkers with a raised lip
+  [[.16, .2, .115, .6], [-.27, .13, .085, .7], [.24, -.17, .08, .65]].forEach(([x, z, r, k]) => {
+    flat(lathe([[r + .036, -.006], [r + .03, .004], [r + .012, .01], [r, 0]], rough, 48), x, .064, z, 1, k);
+    flat(lathe([[r + .004, .008], [r * .7, .005], [0, .004]], sand, 48), x, .063, z, 1, k); });
+  // the flag, the hole and a ball
+  g.add(mesh(new T.CylinderGeometry(.0065, .0065, .5, 14), white, .02, .31, -.05));
+  const cloth = new T.PlaneGeometry(.2, .125, 24, 8), at = cloth.attributes.position;
+  for (let i = 0; i < at.count; i++) { const x = at.getX(i) + .1; at.setZ(i, Math.sin(x * 34) * .016 * x * 6); at.setY(i, at.getY(i) * (1 - x * 1.6)); }
+  cloth.computeVertexNormals(); g.add(mesh(cloth, std({ color: 0xe8421c, roughness: .6, side: T.DoubleSide }), .125, .495, -.05));
+  g.add(mesh(new T.CylinderGeometry(.018, .018, .002, 24), std({ color: 0x1c2a14, roughness: 1 }), .02, .066, -.05), mesh(new T.SphereGeometry(.0165, 24, 16), white, -.12, .082, .07));
+  // the bridge to the shore
+  const deck = new T.Group(); deck.position.set(.44, .03, .02); deck.rotation.y = -.22; g.add(deck);
+  const box = (w, h, d, x, y, z, m = wood) => deck.add(mesh(new T.BoxGeometry(w, h, d), m, x, y, z));
+  for (let i = 0; i < 12; i++) box(.021, .014, .12, .02 + i * .024, 0, 0);
+  [-.056, .056].forEach(z => { box(.29, .01, .01, .145, .075, z, white); for (let i = 0; i < 4; i++) { box(.01, .08, .01, .02 + i * .086, .036, z, white); if (i) box(.018, .13, .018, .02 + i * .086, -.065, z); } });
+  g.position.set(-.09, -.14, 0); const o = new T.Group(); o.add(g); return [o, [.42, -.35, 0]];
+}
+
+/* ---------- the armchair for Stayput, in layers that lift apart ---------- */
+function armchair() {
+  const g = new T.Group(), loop = drawn(256, 256, (x, w, h) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, h); let s = 5; const r = () => (s = s * 16807 % 2147483647) / 2147483647; for (let i = 0; i < 2600; i++) { x.strokeStyle = r() > .5 ? 'rgba(255,255,255,.35)' : 'rgba(0,0,0,.35)'; x.lineWidth = 2; x.beginPath(); x.arc(r() * w, r() * h, 2 + r() * 3, 0, 5); x.stroke(); } });
+  loop.colorSpace = '';
+  const wool = (u, v) => { const t = loop.clone(); t.repeat.set(u, v); return std({ color: 0x64859f, roughness: 1, bumpMap: t, bumpScale: 2.2, sheen: .35, sheenRoughness: .6, sheenColor: new T.Color(0xcfe2f5), envMapIntensity: .8 }); };
+  const foam = std({ color: 0xf6e6bd, roughness: .9 }), birch = std({ color: 0xd9ac74, roughness: .55, clearcoat: .25 }), steel = std({ color: 0xe3e6ea, metalness: 1, roughness: .14 });
+  // a fat roll bent round the back, with rounded ends
+  const roll = (R, r, tall, m, span = 1.9) => { const o = new T.Group(), a0 = Math.PI * 1.5 - span, a1 = Math.PI * 1.5 + span, P = t => new T.Vector3(Math.cos(t) * R, 0, Math.sin(t) * R);
+    const path = new T.CatmullRomCurve3(Array.from({ length: 40 }, (_, i) => P(a0 + (a1 - a0) * i / 39)));
+    o.add(mesh(new T.TubeGeometry(path, 120, r, 36), m)); [a0, a1].forEach(t => { const c = mesh(new T.SphereGeometry(r, 36, 28), m); c.position.copy(P(t)); o.add(c); }); o.scale.y = tall; return o; };
+  const cushion = (R, h, m, soft = .5) => { const e = h * soft; return lathe([[0, -h / 2], ...arc(R - e, -h / 2 + e, e, -Math.PI / 2, 0, 10), ...arc(R - e, h / 2 - e, e, 0, Math.PI / 2, 10), [0, h / 2 + .008]], m, 80); };
+  const back = roll(.3, .125, 1.12, wool(12, 5)), latex = roll(.3, .088, 1.1, foam, 1.84), seat = cushion(.305, .17, wool(12, 3)), disc = cushion(.27, .05, foam, .4);
+  const shell = new T.Group(), wrap = new T.Shape(); { const a0 = Math.PI * 1.5 - 1.75, a1 = Math.PI * 1.5 + 1.75; wrap.absarc(0, 0, .315, a0, a1, false); wrap.absarc(0, 0, .297, a1, a0, true); }
+  const ply = mesh(new T.ExtrudeGeometry(wrap, { depth: .12, bevelEnabled: false, curveSegments: 72 }), birch, 0, .06); ply.rotation.x = Math.PI / 2; shell.add(ply);
+  const slats = new T.Group(), ring = mesh(new T.TorusGeometry(.262, .016, 14, 72), birch); ring.rotation.x = Math.PI / 2; slats.add(ring);
+  for (let i = -3; i <= 3; i++) { const l = Math.sqrt(.262 ** 2 - (i * .068) ** 2) * 2; slats.add(mesh(new T.BoxGeometry(l, .008, .036), birch, 0, .006, i * .068), mesh(new T.BoxGeometry(.036, .008, l), birch, i * .068, -.004, 0)); }
+  // one bent chrome tube each side, joined under the seat
+  const frame = new T.Group(), tube = (pts, shut) => frame.add(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p)), !!shut, 'catmullrom', .35), 150, .0155, 16, !!shut), steel));
+  [-1, 1].forEach(s => tube([[s * .2, .2, -.2], [s * .28, .195, .1], [s * .285, .18, .23], [s * .285, .05, .3], [s * .285, -.09, .345], [s * .28, -.11, .3], [s * .27, -.11, 0], [s * .265, -.11, -.24], [s * .2, -.11, -.29], [0, -.11, -.295]]));
+  const hoop = mesh(new T.TorusGeometry(.225, .0135, 14, 72), steel, 0, .2); hoop.rotation.x = Math.PI / 2; frame.add(hoop);
+  const all = [[back, .49, .5], [latex, .49, .335], [shell, .47, .235], [seat, .345, .16], [disc, .265, .1], [slats, .228, .04], [frame, 0, 0]];
+  all.forEach(([m, y], i) => { const l = named(new T.Group(), 'c' + i); l.add(m); m.position.y = y; g.add(l); });
+  g.position.y = -.28; const o = new T.Group(); o.add(g); openChair(o, 0); return [o, [.3, -.6, 0]];
+}
+const LIFT = [.42, .25, .14, .16, .1, .045, 0];
+// k runs from a finished chair to one with its layers in the air; it sinks as it opens so it stays centred
+export function openChair(g, k) { LIFT.forEach((h, i) => { const l = g.getObjectByName('c' + i); l.position.y = (h - .2) * k; l.visible = i === 0 || i === 3 || i === 6 || k > .01; }); }
+
 /* ---------- our own objects, used everywhere outside the portfolio ---------- */
 const V2 = (x, y) => new T.Vector2(x, y);
 const lathe = (pts, m, n, x = 0, y = 0, z = 0) => mesh(new T.LatheGeometry(pts.map(p => V2(...p)), n), m, x, y, z);
 const arc = (cx, cy, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = a + (b - a) * i / n; return [cx + Math.cos(t) * r, cy + Math.sin(t) * r]; });
-const PI = Math.PI;
+const PI = Math.PI, TAU = PI * 2;
 function named(o, name) { o.name = name; return o; }
 
 /* a desk lamp. `n` is how finely it is cut, a coarse one is used for the drawing */
@@ -287,7 +347,7 @@ export async function objects() {
   const load = n => new Promise(r => new T.TextureLoader().load(`assets/label-${n}.webp`, r, undefined, () => r(null)));
   const [w, s] = await Promise.all([load('waterkind'), load('slowsun')]);
   await document.fonts?.load?.('700 92px Onest').catch(() => {});
-  const out = { cinnabon: bun(), slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), ridgeline: house(), skedjual: calendar(), lamp: lamp(), phones: phones(), vase: vase(), cup: cup(), bell: bell() };
+  const out = { cinnabon: bun(), slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), ridgeline: house(), maray: island(), stayput: armchair(), skedjual: calendar(), lamp: lamp(), phones: phones(), vase: vase(), cup: cup(), bell: bell() };
   // `tilt` is the pose each object looks best in
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, wrap(v)]));
 }

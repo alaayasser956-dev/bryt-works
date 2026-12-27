@@ -1,7 +1,7 @@
 // The 3D objects. One see-through canvas covers the window, and every object is placed over a
 // spot in the page, in pixels, so it can step out of the preview it belongs to.
 import * as T from './vendor/three.min.js';
-import { objects, studio, openRoof, version, lamp, light, phones, vase, GLAZE } from './objects.js?v=202612270111';
+import { objects, studio, openRoof, openChair, version, lamp, light, phones, vase, GLAZE } from './objects.js?v=202612272304';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, canvas = $('.stage');
@@ -10,7 +10,7 @@ const still = () => reduced.matches || root.classList.contains('still-all');
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, skedjual: .84, lamp: .98, phones: .96, vase: .9, cup: .9, bell: .92 };
+const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, maray: .72, stayput: .82, skedjual: .84, lamp: .98, phones: .96, vase: .9, cup: .9, bell: .92 };
 
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { /* the page works without it */ }
@@ -95,7 +95,7 @@ async function start() {
   const wall = window.wall, heroEl = $('.hero');
   const hero = wall.panels.map(p => actor(p.dataset.obj));
   const intro = { t: scrollY < 80 && !still() ? 0 : 99, last: 2.5 };
-  const seats = [[.1, .4], [.9, .43], [.22, .6], [.78, .6], [.06, .74], [.94, .74], [.5, .62]];
+  const seats = [[.1, .4], [.9, .43], [.22, .6], [.78, .6], [.06, .74], [.94, .74], [.5, .62], [.36, .78], [.64, .78]];
 
   /* every preview further down */
   const works = $$('.show').map(el => {
@@ -182,6 +182,7 @@ async function start() {
         const o = Math.max(0, a.out);
         if (o < .01) { a.holder.visible = a.shadow.visible = false; return; }
         if (a.name === 'ridgeline') openRoof(a.g, quiet ? 0 : ease(.5 - Math.cos(clock * .9) * .8));
+        if (a.name === 'stayput') openChair(a.g, 0);
         const bob = quiet ? 0 : Math.sin(clock * 1.1 + a.k), S = ph * (phone ? .7 : .8);
         const pw = wall.panels[i].offsetWidth;
         any = place(a, cx + o * (pw * (phone ? .37 : .47)) + mouse.x * 14, cy + o * ph * (phone ? .13 : .04) + bob * 7 - away * 90, S * (.15 + .85 * o) * Math.min(1, o * 3),
@@ -198,6 +199,7 @@ async function start() {
       pop(a, f.top < H * .62 && f.bottom > H * .12 ? 1 : 0, dt); turn(a, dt);
       const o = Math.max(0, a.out), q = quiet ? 0 : clamp((H / 2 - mid) / H, -1, 1), bob = quiet ? 0 : Math.sin(clock * 1.2 + a.k);
       if (a.name === 'ridgeline') openRoof(a.g, quiet ? .6 : ease(.62 + q * 1.7));
+      if (a.name === 'stayput') openChair(a.g, quiet ? 0 : ease(.15 + q * 1.9));
       const cx = f.left + f.width / 2, x = mix(cx, r.left + r.width / 2, o), y = mix(mid, r.top + r.height / 2, o) - q * r.height * .22 + bob * 6;
       any = place(a, x, y, r.height * .98 * o, { rx: -q * .5 + mouse.y * .1, ry: q * 1.7 * w.side + mouse.x * .3 + (1 - o) * -3 * w.side, rz: bob * .04 - q * .12 * w.side, shadow: clamp(o) * .9, z: 160 }) || any;
     });
