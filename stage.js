@@ -123,7 +123,7 @@ async function start() {
 
   /* the drift under the last question: push them around */
   const pile = $('.pile'), drift = ['lamp', 'phones', 'bell', 'cup', 'vase'].map((n, i) =>
-    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: i < 3 ? .17 + i * .33 : .33 + (i - 3) * .35, hy: i < 3 ? .3 : .78, z: 0, w: 0 }));
+    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: i < 3 ? .17 + i * .33 : .33 + (i - 3) * .35, hy: i < 3 ? .37 : .83, z: 0, w: 0 }));
   let pileOn = false;
   $('.ask').addEventListener('change', () => { if (!still()) drift.forEach(d => { d.vy -= 160 + Math.random() * 200; d.a.vel += (d.i % 2 ? 1 : -1) * 7; }); });
 
@@ -270,7 +270,7 @@ async function start() {
     {
       const r = pile.getBoundingClientRect(), near = r.height && r.top < H * 1.05 && r.bottom > -40;
       if (near) {
-        const s = Math.min(r.width * .34, r.height * .48), R = s * .42;
+        const s = Math.min(r.width * .33, r.height * .44), R = s * .42;
         if (!pileOn) { pileOn = true; drift.forEach(d => { d.x = d.hx * r.width; d.y = quiet ? d.hy * r.height : r.height + 200 + d.i * 60; d.vx = d.vy = 0; d.a.spin = quiet ? 0 : -5; }); }
         const mx = mouse.px - r.left, my = mouse.py - r.top;
         if (quiet) drift.forEach(d => { d.x = d.hx * r.width; d.y = d.hy * r.height; });

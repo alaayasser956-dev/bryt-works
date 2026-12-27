@@ -212,7 +212,7 @@ function valid(i) {
 
 const LABELS = {
   need: 'Needs', current_site: 'Current website', business: 'Business', style: 'Movement', site_needs: 'Website should',
-  system_needs: 'System should handle', users: 'Used by', content: 'Already has', timing: 'Timing', budget: 'Budget',
+  system_needs: 'System should handle', users: 'Used by', content: 'Already has', timing: 'Timing', budget: 'Budget (USD)',
   message: 'Notes', name: 'Name', email: 'email', phone: 'Phone or WhatsApp',
 };
 function answers() {

@@ -105,6 +105,9 @@ label, legend { font-weight: 600; }
 small { font-size: inherit; font-weight: 450; color: var(--soft); }
 .field input, .field textarea { width: 100%; min-height: 52px; padding: 12px 0; background: none; border: 0; border-bottom: 2px solid currentColor; border-radius: 0; font-size: 1.25rem; font-weight: 550; }
 .field textarea { resize: vertical; }
+.money { position: relative; }
+.field .money input { padding-right: 4rem; }
+.money span { position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-weight: 600; pointer-events: none; }
 .field input::placeholder, .field textarea::placeholder { color: var(--soft); opacity: 1; }
 .field :is(input, textarea):focus-visible { outline: 0; box-shadow: 0 3px 0 currentColor; }
 .field [aria-invalid] { border-color: var(--alarm); }
