@@ -22,7 +22,7 @@ const seen = new IntersectionObserver(es => es.forEach(e => {
   e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
   syncVideo(e.target);
 }), { threshold: 0.15 });
-$$('video').forEach(v => seen.observe(v));
+$$('video[data-src]').forEach(v => seen.observe(v));
 
 /* ---------- the wall ---------- */
 const ring = $('.ring'), panels = $$('.panel'), n = panels.length;
@@ -135,12 +135,12 @@ $$('.try').forEach(btn => {
 });
 
 /* ---------- headings rise word by word ---------- */
-$$('h1, h2').forEach(h => {
+$$('h1, h2:not(.plain)').forEach(h => {
   let i = 0;
   h.innerHTML = h.textContent.trim().split(/\s+/).map(w => `<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(' ');
 });
 const risen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); risen.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });
-$$('.hero-text, .head, .work-row, .facts').forEach(x => risen.observe(x));
+$$('.hero-text, .head, .work-row, .basics, .run-pin').forEach(x => risen.observe(x));
 
 /* ---------- the menu marks where you are ---------- */
 const links = $$('.nav nav a');
@@ -148,7 +148,7 @@ const here = new IntersectionObserver(es => es.forEach(e => {
   const a = links.find(l => l.hash === '#' + e.target.id);
   if (a) e.isIntersecting ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current');
 }), { rootMargin: '-45% 0px -54% 0px' });
-$$('.sec').forEach(s => here.observe(s));
+$$('.sec, .run').forEach(s => here.observe(s));
 
 /* ---------- cms demo ---------- */
 const bind = (from, to, fmt = v => v) => $(from).addEventListener('input', e => { $(to).textContent = fmt(e.target.value); });

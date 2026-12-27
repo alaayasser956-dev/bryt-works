@@ -21,10 +21,25 @@
       <a href="#three-d">3D websites</a>
       <a href="#full">Full websites</a>
       <a href="#software">Software</a>
+      <a href="#process">Process</a>
+      <a href="#questions">Questions</a>
     </nav>
-    <a class="nav-cta" href="#contact">Contact</a>
+    <div class="nav-end">
+      <a class="nav-cta" href="#contact">Contact</a>
+      <button class="menu-btn" type="button" popovertarget="menu">Menu</button>
+    </div>
   </div>
 </header>
+<div class="menu" id="menu" popover>
+  <nav aria-label="Menu">
+    <a href="#three-d">3D websites</a>
+    <a href="#full">Full websites</a>
+    <a href="#software">Software</a>
+    <a href="#process">Process</a>
+    <a href="#questions">Questions</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</div>
 
 <main id="main">
   <section class="hero" id="top">
@@ -80,6 +95,12 @@
       <p class="ring-cap"><span class="ring-name">Cinnabon Egypt</span><span class="ring-note">Unofficial concept</span></p>
       <button class="round" type="button" data-step="1" aria-label="Next website"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.500 4 6 6-6 6"/></svg></button>
       <button class="round motion" type="button" aria-label="Pause all motion"><svg viewBox="0 0 20 20" aria-hidden="true"><path class="i-pause" d="M7 5v10M13 5v10"/><path class="i-play" d="M7 4.500v11l8.500-5.500z"/></svg></button>
+    </div>
+  </section>
+
+  <section class="say-sec" aria-label="What we do">
+    <div class="wrap">
+      <p class="say">We build websites that make people <i class="slot" data-obj="lamp"></i> stop, <i class="slot" data-obj="cup"></i> stay and <i class="slot" data-obj="bell"></i> call, and the systems that keep the work behind them moving.</p>
     </div>
   </section>
 
@@ -214,40 +235,91 @@
     </div>
   </section>
 
-  <section class="sec tint" id="full">
+  <section class="sec tint" id="motion">
+    <div class="wrap">
+      <div class="head">
+        <h2>How much should yours move?</h2>
+        <p>Same page, three ways. Pick one and watch it change.</p>
+      </div>
+      <div class="lvl">
+        <div class="lvl-list" role="radiogroup" aria-label="Amount of motion">
+          <label class="lvl-opt"><input type="radio" name="lvl" value="0" data-style="Static and simple"><span class="lvl-name">Static and simple</span><span class="lvl-more"><span>Nothing moves, so it is quick to build and quick to load. Good when people come for a phone number, a menu or a price list.</span></span></label>
+          <label class="lvl-opt"><input type="radio" name="lvl" value="1" data-style="Light animation"><span class="lvl-name">Light animation</span><span class="lvl-more"><span>Things arrive smoothly and answer when touched. Good for most businesses that want to look sharp.</span></span></label>
+          <label class="lvl-opt"><input type="radio" name="lvl" value="2" data-style="Full 3D animated" checked><span class="lvl-name">Full 3D animated</span><span class="lvl-more"><span>The product is on the page and tells its own story. Good for a launch, or a product people should want to pick up.</span></span></label>
+          <a class="btn lvl-go" href="#contact">Start with this one</a>
+        </div>
+        <div class="lvl-page" data-mode="2">
+          <i class="sky sky-b" aria-hidden="true"></i><i class="sky sky-c" aria-hidden="true"></i><i class="lvl-sun" aria-hidden="true"></i>
+          <div class="lvl-copy"><p class="lvl-title">Quiet</p><p class="lvl-line">Headphones for an hour to yourself.</p></div>
+          <div class="grab lvl-obj" data-obj="phones" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="full">
     <div class="wrap">
       <div class="head">
         <h2>Full websites you can edit yourself</h2>
-        <p>You get the pages, the backend and a CMS to run them. Try it: change the stool and watch its page.</p>
+        <p>You get the pages, the backend and a CMS to run them. Try it: change the vase and watch its page.</p>
       </div>
       <div class="cms">
         <form class="cms-edit" aria-label="Product editor demo" onsubmit="return false">
-          <div class="field"><label for="c-name">Product name</label><input id="c-name" type="text" value="Nine" maxlength="14" autocomplete="off"></div>
-          <div class="field"><label for="c-line">Description</label><input id="c-line" type="text" value="Four legs, one seat, no tools at all." maxlength="60" autocomplete="off"></div>
-          <div class="field"><label for="c-price">Price in dollars</label><input id="c-price" type="number" inputmode="numeric" min="0" max="9999" value="49"></div>
-          <fieldset class="finish"><legend>Finish</legend>
+          <div class="field"><label for="c-name">Product name</label><input id="c-name" type="text" value="Round vase" maxlength="14" autocomplete="off"></div>
+          <div class="field"><label for="c-line">Description</label><input id="c-line" type="text" value="Ribbed clay, made for a few loud stems." maxlength="60" autocomplete="off"></div>
+          <div class="field"><label for="c-price">Price in dollars</label><input id="c-price" type="number" inputmode="numeric" min="0" max="9999" value="38"></div>
+          <fieldset class="finish"><legend>Glaze</legend>
             <label><input type="radio" name="finish" value="tomato" checked><span class="sw sw-tomato"></span>Tomato</label>
-            <label><input type="radio" name="finish" value="natural"><span class="sw sw-natural"></span>Natural</label>
+            <label><input type="radio" name="finish" value="sand"><span class="sw sw-sand"></span>Sand</label>
             <label><input type="radio" name="finish" value="plum"><span class="sw sw-plum"></span>Plum</label>
           </fieldset>
-          <div class="field"><label for="c-tall">Height</label><input id="c-tall" type="range" min="45" max="75" value="65"></div>
+          <div class="field"><label for="c-tall">Height</label><input id="c-tall" type="range" min="18" max="34" value="26"></div>
           <label class="switch"><span>In stock</span><input id="c-stock" type="checkbox" role="switch" checked><i aria-hidden="true"></i></label>
         </form>
         <div class="cms-page" aria-live="off">
           <div class="cms-img">
             <div class="grab" data-obj="stool" aria-hidden="true"></div>
-            <img src="assets/stool-tomato.jpg" data-f="tomato" alt="The Nine stool, built in 3D" class="on" width="1500" height="930">
-            <img src="assets/stool-natural.jpg" data-f="natural" alt="" width="1500" height="930">
-            <img src="assets/stool-plum.jpg" data-f="plum" alt="" width="1500" height="930">
+            <img src="assets/vase-tomato.webp" data-f="tomato" alt="A ribbed vase with yellow flowers, built in 3D" class="on" width="1000" height="840">
+            <img src="assets/vase-sand.webp" data-f="sand" alt="" width="1000" height="840">
+            <img src="assets/vase-plum.webp" data-f="plum" alt="" width="1000" height="840">
           </div>
           <div class="cms-copy">
-            <p class="p-name" id="o-name">Nine</p>
-            <p class="p-line" id="o-line">Four legs, one seat, no tools at all.</p>
-            <p class="p-buy"><span id="o-price">$49</span><span id="o-tall">65 cm tall</span><span id="o-stock">In stock</span></p>
+            <p class="p-name" id="o-name">Round vase</p>
+            <p class="p-line" id="o-line">Ribbed clay, made for a few loud stems.</p>
+            <p class="p-buy"><span id="o-price">$38</span><span id="o-tall">26 cm tall</span><span id="o-stock">In stock</span></p>
           </div>
         </div>
       </div>
-      <p class="fine">A small demo that runs in your browser and saves nothing. The stool is from our Halfmade site.</p>
+      <p class="fine">A small demo that runs in your browser and saves nothing.</p>
+    </div>
+  </section>
+
+  <section class="sec fit-sec" id="fit">
+    <div class="wrap">
+      <div class="head">
+        <h2>One site, every screen</h2>
+        <p>Change the screen and watch this sample page lay itself out again.</p>
+      </div>
+      <div class="fit">
+        <div class="fit-page">
+          <div class="fp">
+            <div class="fp-nav"><b>Corner Cup</b><span class="fp-links"><span>Menu</span><span>Beans</span><span>Find us</span></span><span class="fp-burger">Menu</span></div>
+            <div class="fp-hero"><div class="fp-copy"><p class="fp-h">Good coffee, no rush.</p><p class="fp-p">Open from seven, on the corner by the park.</p><span class="fp-btn">Order ahead</span></div><div class="fp-obj" data-obj="cup" aria-hidden="true"></div></div>
+            <div class="fp-row"><div><b>Flat white</b><span>$4</span></div><div><b>Filter</b><span>$3</span></div><div><b>Almond bun</b><span>$5</span></div></div>
+          </div>
+        </div>
+        <div class="fit-grip" role="slider" tabindex="0" aria-label="Page width" aria-valuemin="360" aria-valuemax="1040" aria-valuenow="1040"><i></i></div>
+      </div>
+      <fieldset class="seg fit-set"><legend class="vh">Screen</legend>
+        <label><input type="radio" name="fit" value="1040" checked><span>Laptop</span></label>
+        <label><input type="radio" name="fit" value="720"><span>Tablet</span></label>
+        <label><input type="radio" name="fit" value="360"><span>Phone</span></label>
+      </fieldset>
+      <dl class="basics">
+        <div><dt>Quick to open</dt><dd>Pictures and 3D load when they are needed, so the first screen does not wait for the last.</dd></div>
+        <div><dt>Easy to find</dt><dd>Real text, clear titles and descriptions that search engines can read.</dd></div>
+        <div><dt>Open to everyone</dt><dd>It works with a keyboard and a screen reader, and all the motion can be switched off.</dd></div>
+      </dl>
     </div>
   </section>
 
@@ -257,31 +329,83 @@
         <h2>Software systems for the working day</h2>
         <p>Dashboards, bookings and client records, built around how your team already works.</p>
       </div>
-      <article class="work big right">
-        <div class="show">
-        <div class="frame" data-live="https://skedjual.com" data-title="Skedjual">
-          <a class="shot" href="https://skedjual.com" target="_blank" rel="noopener" aria-label="Visit Skedjual. Opens in a new tab">
-            <video muted loop playsinline preload="none" poster="assets/skedjual.jpg" data-src="assets/skedjual.mp4" width="1280" height="800" aria-hidden="true" tabindex="-1"></video>
-          </a>
+    </div>
+    <div class="sk">
+      <div class="sk-pin wrap">
+        <div class="sk-top">
+          <div><h3>Skedjual</h3><p class="sk-say"><span class="on">The landing page</span><span>Inside, with sample data</span></p></div>
+          <div class="work-actions"><a class="link" href="https://skedjual.com/demo" target="_blank" rel="noopener" aria-label="Open the Skedjual live demo in a new tab">Live demo</a><a class="btn btn-quiet" href="https://skedjual.com" target="_blank" rel="noopener" aria-label="Visit Skedjual. Opens in a new tab">Visit site</a></div>
         </div>
-        <div class="grab" data-obj="skedjual" aria-hidden="true"></div>
-        </div>
-        <div class="work-row">
-          <div class="work-text">
-            <div class="work-name"><h3>Skedjual</h3></div>
-            <p>Bookings, clients and team in one dashboard.</p>
-          </div>
-          <div class="work-actions">
-            <button class="link try" type="button" aria-pressed="false" aria-label="Try Skedjual here" hidden>Try it here</button>
-            <a class="btn btn-quiet" href="https://skedjual.com" target="_blank" rel="noopener" aria-label="Visit Skedjual. Opens in a new tab">Visit site</a>
+        <div class="sk-screen">
+          <picture class="sk-land"><source media="(max-width: 760px)" srcset="assets/sk/m00.webp"><img src="assets/sk/d00.webp" alt="The Skedjual landing page: bookings and client management" width="1280" height="800"></picture>
+          <canvas class="sk-film" aria-hidden="true"></canvas>
+          <div class="sk-in">
+            <picture><source media="(max-width: 760px)" srcset="assets/dash-m.jpg"><img src="assets/dash.jpg" alt="The Skedjual dashboard: today's appointments and bookings waiting to be confirmed" width="1440" height="900" loading="lazy"></picture>
+            <video muted loop playsinline preload="none" poster="assets/dash.jpg" aria-hidden="true" tabindex="-1"></video>
           </div>
         </div>
-      </article>
-      <dl class="facts">
-        <div><dt>Bookings</dt><dd>Customers pick a location, service and provider, then book a free time.</dd></div>
-        <div><dt>Clients</dt><dd>Every client and their history, next to the calendar.</dd></div>
-        <div><dt>Reminders</dt><dd>Confirmations and reminders go out by email on their own.</dd></div>
-      </dl>
+        <ol class="bars sk-tabs" aria-label="Parts of the dashboard"><li><button type="button"><span>Today</span><i></i></button></li><li><button type="button"><span>Bookings</span><i></i></button></li><li><button type="button"><span>Clients</span><i></i></button></li><li><button type="button"><span>Services</span><i></i></button></li></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="pick">
+    <div class="wrap">
+      <div class="head">
+        <h2>Not sure what to ask for?</h2>
+        <p>Tick what matters to you and we will name it.</p>
+      </div>
+      <div class="pick">
+        <fieldset class="seg pick-list"><legend>I want to</legend>
+          <label><input type="checkbox" name="want" value="show" checked><span>Show a product in 3D</span></label>
+          <label><input type="checkbox" name="want" value="launch"><span>Launch something new</span></label>
+          <label><input type="checkbox" name="want" value="edit"><span>Change words and prices myself</span></label>
+          <label><input type="checkbox" name="want" value="sell"><span>Sell online</span></label>
+          <label><input type="checkbox" name="want" value="accounts"><span>Give customers an account</span></label>
+          <label><input type="checkbox" name="want" value="book"><span>Take bookings</span></label>
+          <label><input type="checkbox" name="want" value="day"><span>See the whole day in one place</span></label>
+          <label><input type="checkbox" name="want" value="sheets"><span>Get out of spreadsheets</span></label>
+        </fieldset>
+        <div class="pick-out" data-kind="web">
+          <div class="pick-things" aria-hidden="true"><i data-kind="web" data-obj="phones"></i><i data-kind="full" data-obj="vase"></i><i data-kind="soft" data-obj="bell"></i></div>
+          <div class="pick-say"><div aria-live="polite"><p class="pick-name">A 3D website</p><p class="pick-line">The product is modelled in 3D and people scroll through its story.</p></div>
+          <a class="btn pick-go" href="#contact">Start with this</a></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="run" id="process">
+    <div class="run-pin wrap">
+      <h2>From first call to launch</h2>
+      <ol class="bars run-bars" aria-label="Steps"><li><button type="button"><span>Talk</span><i></i></button></li><li><button type="button"><span>Design</span><i></i></button></li><li><button type="button"><span>Build</span><i></i></button></li><li><button type="button"><span>Launch</span><i></i></button></li></ol>
+      <div class="run-body">
+        <ol class="run-text">
+          <li class="on"><h3>Talk</h3><p>You tell us what the business does, what the site has to do and which sites you like.</p></li>
+          <li><h3>Design</h3><p>We design the main page first. You see it early and say what to change.</p></li>
+          <li><h3>Build</h3><p>The pages, the 3D scenes and the CMS come together on a private link you can open any time.</p></li>
+          <li><h3>Launch</h3><p>We test it on phones and computers, put it on your domain and show you how to edit it.</p></li>
+        </ol>
+        <div class="mock" data-step="0" aria-hidden="true">
+          <p class="mock-name"><span>Your product.</span></p><p class="mock-line"><span>In the best light it has ever had.</span></p><p class="mock-btn"><span>Buy it now</span></p>
+          <div class="mock-obj"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="questions">
+    <div class="wrap faq">
+      <div class="head"><h2>Good questions</h2><p>Something else on your mind? Put it in the last box of the form.</p></div>
+      <div class="faq-list">
+        <details name="faq" open><summary>What does it cost?</summary><p>It depends on the number of pages, how much 3D there is and what has to happen behind the site. Tell us your budget in the form and we will say what fits it.</p></details>
+        <details name="faq"><summary>How long does it take?</summary><p>A simple site is much quicker than a full 3D one or a software system. Give us your date first and we will tell you what can be ready by then.</p></details>
+        <details name="faq"><summary>Do 3D websites work on phones?</summary><p>Yes. The phone version gets its own layout and a lighter scene. Every site on this page opens on a phone, so try one.</p></details>
+        <details name="faq"><summary>Can I change the site myself?</summary><p>Yes, if it comes with a CMS. You edit words, prices and pictures in a simple form, like the vase on this page.</p></details>
+        <details name="faq"><summary>Can you redesign the site I have?</summary><p>Yes. Pick Website redesign in the form and add the address, so we can look at it before we reply.</p></details>
+        <details name="faq"><summary>I have no text or photos yet. Is that a problem?</summary><p>No. Tick Nothing yet in the form and we will plan the words and pictures as part of the project.</p></details>
+        <details name="faq"><summary>Did Cinnabon and Waterkind hire you?</summary><p>No. Those two are unofficial concepts. We made them to show what we can do, and neither brand was involved.</p></details>
+      </div>
     </div>
   </section>
 
@@ -373,12 +497,19 @@
 </main>
 
 <footer class="foot">
-  <div class="wrap foot-in">
-    <p class="foot-mark">BRYT WORKS</p>
-    <p class="legal">The Cinnabon and Waterkind websites shown here are unofficial design concepts. They were not commissioned, approved or endorsed by Cinnabon or Waterkind. Their names, logos and product images belong to their owners. Slowsun is a concept drink and is not sold. Ridgeline is a concept roofing company.</p>
+  <div class="wrap">
+    <div class="foot-in">
+      <nav class="foot-nav" aria-label="Footer">
+        <ul><li><a href="#three-d">3D websites</a></li><li><a href="#full">Full websites</a></li><li><a href="#software">Software</a></li><li><a href="#process">Process</a></li><li><a href="#questions">Questions</a></li><li><a href="#contact">Contact</a></li></ul>
+        <ul><li><a href="https://alaayasser956-dev.github.io/cinnabon-egypt-3d/" target="_blank" rel="noopener">Cinnabon Egypt</a></li><li><a href="https://alaayasser956-dev.github.io/slowsun/" target="_blank" rel="noopener">Slowsun</a></li><li><a href="https://alaayasser956-dev.github.io/waterkind-concept/?v=3" target="_blank" rel="noopener">Waterkind</a></li><li><a href="https://alaayasser956-dev.github.io/ridgeline/#build" target="_blank" rel="noopener">Ridgeline</a></li><li><a href="https://spark-water.vercel.app/" target="_blank" rel="noopener">Spark</a></li><li><a href="https://alaayasser956-dev.github.io/halfmade/#build-nine" target="_blank" rel="noopener">Halfmade</a></li><li><a href="https://skedjual.com" target="_blank" rel="noopener">Skedjual</a></li></ul>
+      </nav>
+      <p class="legal">The Cinnabon and Waterkind websites shown here are unofficial design concepts. They were not commissioned, approved or endorsed by Cinnabon or Waterkind. Their names, logos and product images belong to their owners. Slowsun is a concept drink and is not sold. Ridgeline is a concept roofing company.</p>
+    </div>
+    <p class="foot-mark" aria-label="BRYT WORKS"><span aria-hidden="true">BRYT WORKS</span></p>
   </div>
 </footer>
 <script src="script.js"></script>
+<script src="more.js"></script>
 <script type="module" src="stage.js"></script>
 </body>
 </html>

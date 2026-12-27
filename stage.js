@@ -1,7 +1,7 @@
 // The 3D objects. One see-through canvas covers the window, and every object is placed over a
 // spot in the page, in pixels, so it can step out of the preview it belongs to.
 import * as T from './vendor/three.min.js';
-import { objects, studio, stool, openRoof, FINISH } from './objects.js';
+import { objects, studio, openRoof, version, lamp, light, phones, vase, GLAZE } from './objects.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, canvas = $('.stage');
@@ -10,14 +10,14 @@ const still = () => reduced.matches || root.classList.contains('still-all');
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, skedjual: .84, stool: 1 };
+const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, skedjual: .84, lamp: .98, phones: .96, vase: .9, cup: .9, bell: .92 };
 
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { /* the page works without it */ }
 if (renderer) start();
 
 async function start() {
-  renderer.toneMapping = T.NeutralToneMapping;
+  renderer.toneMapping = T.NeutralToneMapping; renderer.localClippingEnabled = true;
   const scene = new T.Scene(), FOV = 20, cam = new T.PerspectiveCamera(FOV, 1, 10, 9000);
   scene.environment = studio(renderer);
   const sun = new T.DirectionalLight(0xffffff, 1.5); sun.position.set(-2, 4, 5); scene.add(sun);
@@ -48,14 +48,17 @@ async function start() {
     actors.push(a); return a;
   }
   // x, y in window pixels, s the height in pixels
-  function place(a, x, y, s, { rx = 0, ry = 0, rz = 0, shadow = 1, z = 0 } = {}) {
+  function place(a, x, y, s, { rx = 0, ry = 0, rz = 0, shadow = 1, z = 0, ground = 0 } = {}) {
     const on = s > 2 && y > -s && y < H + s && x > -s && x < W + s;
     a.holder.visible = on; a.shadow.visible = on && shadow > 0;
     if (!on) return false;
     a.holder.position.set(x - W / 2, H / 2 - y, z); a.holder.scale.setScalar(s * SIZE[a.name]);
     a.holder.rotation.set(a.tilt[0] + rx, a.tilt[1] + ry, a.tilt[2] + rz); a.g.rotation.y = a.spin;
     a.shadow.position.set(x - W / 2 + s * .05, H / 2 - y - s * .3, -s); a.shadow.scale.set(s * 1.15, s * .95, 1);
-    a.shadow.material.opacity = shadow; return true;
+    a.shadow.material.opacity = shadow;
+    // things that stand on something get a flat shadow under them
+    if (ground) { a.shadow.position.set(x - W / 2 + s * .03, H / 2 - y - s * ground, -s); a.shadow.scale.set(s * .95, s * .2, 1); }
+    return true;
   }
   // a turned object keeps going, then comes back round to face you
   function turn(a, dt) {
@@ -101,20 +104,41 @@ async function start() {
     return { el, grab, a, frame, side: el.closest('.left') ? -1 : 1, small: !!el.closest('.small') };
   });
 
-  /* the stool in the editor */
-  const model = new T.Group(), [sm, st] = stool(); model.add(sm); model.userData.tilt = st;
-  const nine = actor('stool', model), nineEl = $('.cms-img .grab'); handle(nineEl, nine);
-  const want = new T.Color(FINISH.tomato); let tall = 1, tallTo = 1;
-  const readTall = () => { tallTo = mix(.6, 1.12, ($('#c-tall').value - 45) / 30); dirty = true; };
+  // an object of its own, with parts the page can move
+  const own = make => { const [g, tilt] = make(), o = new T.Group(); o.add(g); o.userData.tilt = tilt; return [o, g]; };
+
+  /* the vase in the editor */
+  const [potModel, pot] = own(vase), nine = actor('vase', potModel), nineEl = $('.cms-img .grab'); handle(nineEl, nine);
+  const want = new T.Color(GLAZE.tomato); let tall = 1, tallTo = 1;
+  const readTall = () => { tallTo = mix(.56, 1.04, ($('#c-tall').value - 18) / 16); dirty = true; };
   $('#c-tall').addEventListener('input', readTall); readTall(); tall = tallTo;
-  const readFinish = () => { want.set(FINISH[$('[name=finish]:checked').value]); if (!still()) nine.vel = 9; dirty = true; };
+  const readFinish = () => { want.set(GLAZE[$('[name=finish]:checked').value]); if (!still()) nine.vel = 9; dirty = true; };
   $$('[name=finish]').forEach(r => r.addEventListener('change', readFinish));
 
+  /* the cup on the sample page, and the three things in the finder */
+  const mug = actor('cup'), mugEl = $('.fp-obj');
+  addEventListener('fit', () => { dirty = true; });
+  const picks = $$('.pick-things i').map(el => ({ el, a: actor(el.dataset.obj), x: null }));
+  $$('[name=want]').forEach(w => w.addEventListener('change', () => { dirty = true; }));
+
   /* the drift under the last question: push them around */
-  const pile = $('.pile'), drift = ['cinnabon', 'slowsun', 'spark', 'halfmade', 'waterkind', 'skedjual', 'ridgeline'].map((n, i) =>
-    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: i < 4 ? .13 + i * .247 : .24 + (i - 4) * .27, hy: i < 4 ? .36 : .82, z: 0, w: 0 }));
+  const pile = $('.pile'), drift = ['lamp', 'phones', 'bell', 'cup', 'vase'].map((n, i) =>
+    ({ a: actor(n), x: 0, y: 0, vx: 0, vy: 0, i, hx: i < 3 ? .17 + i * .33 : .33 + (i - 3) * .35, hy: i < 3 ? .3 : .78, z: 0, w: 0 }));
   let pileOn = false;
   $('.ask').addEventListener('change', () => { if (!still()) drift.forEach(d => { d.vy -= 160 + Math.random() * 200; d.a.vel += (d.i % 2 ? 1 : -1) * 7; }); });
+
+  /* objects standing in the sentence */
+  const words = $$('.slot').map(el => ({ el, a: actor(el.dataset.obj) }));
+
+  /* the same headphones, with three amounts of motion */
+  const lvl = $('.lvl-page'), lvlEl = $('.lvl-obj'), sunEl = $('.lvl-sun'), skies = $$('.sky', lvl), [tinModel, set] = own(phones), tin = actor('phones', tinModel); let lt = 0; handle(lvlEl, tin);
+  $$('[name=lvl]').forEach(r => r.addEventListener('change', () => { lt = 0; tin.out = +r.value && !still() ? 0 : 1; tin.ov = tin.vel = tin.spin = 0; dirty = true; }));
+
+  /* the lamp, from drawing to switched on */
+  const top1 = new T.Plane(), low1 = new T.Plane(), top2 = new T.Plane(), low2 = new T.Plane(), plot = new T.Group(), mockEl = $('.mock-obj');
+  const coarse = new T.Group(); coarse.add(lamp(16)[0]);
+  const layers = [version(coarse, 'paper', [low1]), version(parts.lamp, 'clay', [top1, low2]), version(parts.lamp, 'real', [top2])];
+  plot.add(...layers); plot.userData.tilt = parts.lamp.userData.tilt; const home = actor('lamp', plot); let lit = 0;
 
   let last = 0, clock = 0, blank = false;
   addEventListener('scroll', () => { dirty = true; }, { passive: true });
@@ -178,15 +202,67 @@ async function start() {
       any = place(a, x, y, r.height * .98 * o, { rx: -q * .5 + mouse.y * .1, ry: q * 1.7 * w.side + mouse.x * .3 + (1 - o) * -3 * w.side, rz: bob * .04 - q * .12 * w.side, shadow: clamp(o) * .9, z: 160 }) || any;
     });
 
+    // the sentence
+    words.forEach(({ el, a }) => {
+      const r = el.getBoundingClientRect(); if (r.bottom < -80 || r.top > H + 80) { a.holder.visible = a.shadow.visible = false; return; }
+      pop(a, el.classList.contains('lit') ? 1 : 0, dt); const o = Math.max(0, a.out), bob = quiet ? 0 : Math.sin(clock * 1.3 + a.k);
+      any = place(a, r.left + r.width / 2, r.top + r.height / 2 + bob * 3, r.height * 1.45 * o, { ry: (1 - o) * -4 + mouse.x * .5, rx: mouse.y * .3, rz: bob * .06, shadow: 0, z: 60 }) || any;
+    });
+
+    // the same headphones, three ways
+    {
+      const r = lvlEl.getBoundingClientRect(), mode = +lvl.dataset.mode;
+      if (r.bottom > 0 && r.top < H && r.height) {
+        lt += quiet ? 0 : dt; if (mode) pop(tin, 1, dt); else tin.out = 1;
+        // night falls, the moon comes down, and the headphones turn and come apart
+        const u = mode === 2 ? .5 - Math.cos(lt / 9 * TAU) * .5 : 0;
+        sunEl.style.transform = mode === 2 ? `translateY(${(ease(u) * 215).toFixed(1)}%)` : '';
+        skies[0].style.opacity = ease(u * 2); skies[1].style.opacity = ease(u * 2 - 1); lvl.classList.toggle('night', u > .72);
+        turn(tin, dt); const bob = mode && !quiet ? Math.sin(lt * 1.3) : 0, o = Math.max(0, tin.out), big = Math.min(r.height * .92, r.width * 1.12); set.userData.open(mode === 2 ? ease(Math.sin(u * Math.PI) * 1.25 - .2) : 0);
+        any = place(tin, r.left + r.width / 2, r.top + r.height / 2 + (1 - o) * 120 + bob * (mode === 2 ? 14 : 5), big * (.7 + .3 * o), {
+          ry: mode === 2 ? u * TAU + mouse.x * .4 : 0, rx: mode === 2 ? bob * .12 : 0, rz: mode === 2 && !quiet ? (u - .5) * .5 : 0, shadow: .5, z: 60 }) || any;
+      } else tin.holder.visible = tin.shadow.visible = false;
+    }
+
+    // the lamp goes up with the process, and comes on at launch
+    {
+      const r = mockEl.getBoundingClientRect(), p = window.build.p;
+      if (r.height > 40 && r.bottom > 0 && r.top < H) {
+        const base = H / 2 - r.bottom, high = r.height * 1.12, y1 = base - 10 + ease(p - .1) * high, y2 = base - 10 + ease(p - 1.1) * high;
+        // each plane keeps what is under (top) or over (low) its height
+        top1.normal.set(0, -1, 0); top1.constant = y1; low1.normal.set(0, 1, 0); low1.constant = -y1;
+        top2.normal.set(0, -1, 0); top2.constant = y2; low2.normal.set(0, 1, 0); low2.constant = -y2;
+        layers[0].visible = p < 1.1; layers[1].visible = p > .1 && p < 2.1; layers[2].visible = p > 1.1;
+        const on = p > 2.5 ? 1 : 0; lit = quiet ? on : mix(lit, on, 1 - Math.exp(-dt * 9)); light(layers[2], lit);
+        const s = Math.min(r.height * .97, r.width * .9);
+        any = place(home, r.left + r.width / 2 - s * .05, r.top + r.height * .5, s, { ry: quiet ? 0 : (p - 1.5) * .3 + mouse.x * .2, shadow: 0, z: 0 }) || any;
+      } else home.holder.visible = home.shadow.visible = false;
+    }
+
+    // the sample page and the finder
+    {
+      const r = mugEl.getBoundingClientRect(), s = Math.min(r.width * .98, r.height * 1.05);
+      any = place(mug, r.left + r.width / 2, r.top + r.height / 2, s, { rx: mouse.y * .1, ry: mouse.x * .5 + (quiet ? 0 : Math.sin(clock * .5) * .25), shadow: .7, ground: .3, z: 60 }) || any;
+      picks.forEach(q => {
+        const b = q.el.getBoundingClientRect(), bob = quiet ? 0 : Math.sin(clock * 1.1 + q.a.k);
+        if (b.bottom < -50 || b.top > H + 50 || !b.height) { q.a.holder.visible = q.a.shadow.visible = false; q.x = null; return; }
+        const off = q.el.classList.contains('off'), to = b.left + b.width / 2; pop(q.a, off ? 0 : 1, dt);
+        q.x = q.x === null || quiet || q.a.out < .02 ? to : mix(q.x, to, 1 - Math.exp(-dt * 7));
+        const full = q.el.parentElement.clientWidth / Math.max(1, picks.filter(z => !z.el.classList.contains('off')).length);
+        q.s = q.s && !quiet ? mix(q.s, Math.min(b.height * .95, full * .98), 1 - Math.exp(-dt * 7)) : Math.min(b.height * .95, full * .98);
+        any = place(q.a, q.x, b.top + b.height * .48 + bob * 5, q.s * Math.max(0, q.a.out), { ry: mouse.x * .4 + (1 - clamp(q.a.out)) * -3, rx: mouse.y * .12, shadow: clamp(q.a.out) * .6, ground: .5, z: 60 }) || any;
+      });
+    }
+
     // editor
     {
       const r = nineEl.getBoundingClientRect();
       if (r.bottom > 0 && r.top < H) {
-        turn(nine, dt); sm.userData.top.color.lerp(want, quiet ? 1 : 1 - Math.exp(-dt * 7));
-        tall = quiet ? tallTo : mix(tall, tallTo, 1 - Math.exp(-dt * 9)); sm.userData.raise(tall);
-        const s = Math.min(r.height * .78, r.width * .95);
-        any = place(nine, r.left + r.width / 2, r.top + r.height * .47, s, { ry: mouse.x * .35, rx: mouse.y * .08, shadow: 0, z: 60 }) || any;
-        nine.shadow.visible = true; nine.shadow.position.set(r.left + r.width / 2 - W / 2 + s * .04, H / 2 - (r.top + r.height * .47) - s * .47, -s); nine.shadow.scale.set(s * .95, s * .26, 1); nine.shadow.material.opacity = .9;
+        turn(nine, dt); pot.userData.glaze.color.lerp(want, quiet ? 1 : 1 - Math.exp(-dt * 7));
+        tall = quiet ? tallTo : mix(tall, tallTo, 1 - Math.exp(-dt * 9)); pot.userData.raise(tall);
+        const s = Math.min(r.height * .7, r.width * .95);
+        any = place(nine, r.left + r.width / 2, r.top + r.height * .56, s, { ry: mouse.x * .35, rx: mouse.y * .08, shadow: 0, z: 60 }) || any;
+        nine.shadow.visible = true; nine.shadow.position.set(r.left + r.width / 2 - W / 2 + s * .04, H / 2 - (r.top + r.height * .56) - s * .43, -s); nine.shadow.scale.set(s * .7, s * .2, 1); nine.shadow.material.opacity = .9;
       } else nine.holder.visible = nine.shadow.visible = false;
     }
 
@@ -194,7 +270,7 @@ async function start() {
     {
       const r = pile.getBoundingClientRect(), near = r.height && r.top < H * 1.05 && r.bottom > -40;
       if (near) {
-        const s = Math.min(r.width * .23, r.height * .36), R = s * .5;
+        const s = Math.min(r.width * .34, r.height * .48), R = s * .42;
         if (!pileOn) { pileOn = true; drift.forEach(d => { d.x = d.hx * r.width; d.y = quiet ? d.hy * r.height : r.height + 200 + d.i * 60; d.vx = d.vy = 0; d.a.spin = quiet ? 0 : -5; }); }
         const mx = mouse.px - r.left, my = mouse.py - r.top;
         if (quiet) drift.forEach(d => { d.x = d.hx * r.width; d.y = d.hy * r.height; });
@@ -207,7 +283,7 @@ async function start() {
           const drag = Math.exp(-dt * 2.4); d.vx *= drag; d.vy *= drag; d.x += d.vx * dt; d.y += d.vy * dt;
           d.w += (-d.z * 12 - d.w * 3) * dt; d.z += d.w * dt;
         });
-        drift.forEach(d => { turn(d.a, dt); any = place(d.a, r.left + d.x, r.top + d.y, s, { rz: d.z, rx: mouse.y * .15, ry: mouse.x * .3, shadow: .55 }) || any; });
+        drift.forEach(d => { turn(d.a, dt); any = place(d.a, r.left + d.x, r.top + d.y, s, { rz: d.z, rx: mouse.y * .15, ry: mouse.x * .3, shadow: .32 }) || any; });
       } else { if (r.top > H * 1.05) pileOn = false; drift.forEach(d => { d.a.holder.visible = d.a.shadow.visible = false; }); }
     }
 
