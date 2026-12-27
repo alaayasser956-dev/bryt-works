@@ -2,7 +2,7 @@
 // Get a key at https://web3forms.com: enter the inbox address and the key is emailed to it.
 // These keys are public by design. Never put an email address in this file.
 const FORM_KEYS = [
-  '', // inbox 1
+  '61b05faa-a18c-4c61-bc87-c5aa71e977a4', // inbox 1
   '', // inbox 2
 ];
 
