@@ -1,7 +1,7 @@
 // The 3D objects. One see-through canvas covers the window, and every object is placed over a
 // spot in the page, in pixels, so it can step out of the preview it belongs to.
 import * as T from './vendor/three.min.js';
-import { objects, studio, openRoof, openChair, version, lamp, light, phones, vase, GLAZE } from './objects.js?v=202701010129';
+import { objects, studio, openRoof, openChair, version, lamp, light, phones, vase, GLAZE } from './objects.js?v=202612272304';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement, canvas = $('.stage');
@@ -10,7 +10,7 @@ const still = () => reduced.matches || root.classList.contains('still-all');
 const TAU = Math.PI * 2, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const mix = (a, b, t) => a + (b - a) * t;
-const SIZE = { slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, maray: .72, stayput: .82, lamp: .98, phones: .96, vase: .9, cup: .9, bell: .92 };
+const SIZE = { cinnabon: .7, slowsun: .98, waterkind: .98, spark: .92, halfmade: 1, ridgeline: .66, maray: .72, stayput: .82, skedjual: .84, lamp: .98, phones: .96, vase: .9, cup: .9, bell: .92 };
 
 let renderer;
 try { renderer = new T.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' }); } catch { /* the page works without it */ }
@@ -91,6 +91,12 @@ async function start() {
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   }
 
+  /* the wall: whichever site faces you, its object steps out of the screen */
+  const wall = window.wall, heroEl = $('.hero');
+  const hero = wall.panels.map(p => actor(p.dataset.obj));
+  const intro = { t: scrollY < 80 && !still() ? 0 : 99, last: 2.5 };
+  const seats = [[.1, .4], [.9, .43], [.22, .6], [.78, .6], [.06, .74], [.94, .74], [.5, .62], [.36, .78], [.64, .78]];
+
   /* every preview further down */
   const works = $$('.show').map(el => {
     const grab = $('.grab', el), a = actor(grab.dataset.obj), frame = $('.frame', el), link = $('.shot', el);
@@ -155,6 +161,34 @@ async function start() {
     dirty = false; if (!quiet) clock += dt;
     const m = quiet ? 0 : 1 - Math.exp(-dt * 5); mouse.x += (mouse.tx - mouse.x) * m; mouse.y += (mouse.ty - mouse.y) * m;
     let any = false;
+
+    // hero
+    const hr = heroEl.getBoundingClientRect();
+    if (hr.bottom > 0) {
+      intro.t += dt; const phone = W < 760;
+      hero.forEach((a, i) => {
+        const d = wall.offset(i), r = wall.panels[i].getBoundingClientRect();
+        const ph = wall.panels[i].offsetHeight, away = clamp(-hr.top / (H * .7));
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        if (intro.t < intro.last && !phone) {
+          // opening: they all arrive, then dive into their screens
+          const s = seats[i], q = clamp((intro.t - i * .06) / .75), go = ease((intro.t - 1.15 - i * .07) / .75);
+          const back = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2);
+          const x = mix(s[0] * W, clamp(cx, -80, W + 80), go), y = mix(s[1] * H - scrollY, cy, go) - Math.sin(go * Math.PI) * 50;
+          a.spin = (1 - q) * -4 + go * 3; if (q < 1 || go < 1) { any = place(a, x, y, H * .24 * back * (1 - go), { shadow: .22 * back * (1 - go), rx: mouse.y * .2, ry: mouse.x * .3, z: 200 }) || any; return; }
+          a.spin = 0; a.out = 0; a.holder.visible = a.shadow.visible = false; return;
+        }
+        pop(a, Math.abs(d) < .42 ? 1 : 0, dt);
+        const o = Math.max(0, a.out);
+        if (o < .01) { a.holder.visible = a.shadow.visible = false; return; }
+        if (a.name === 'ridgeline') openRoof(a.g, quiet ? 0 : ease(.5 - Math.cos(clock * .9) * .8));
+        if (a.name === 'stayput') openChair(a.g, 0);
+        const bob = quiet ? 0 : Math.sin(clock * 1.1 + a.k), S = ph * (phone ? .7 : .8);
+        const pw = wall.panels[i].offsetWidth;
+        any = place(a, cx + o * (pw * (phone ? .37 : .47)) + mouse.x * 14, cy + o * ph * (phone ? .13 : .04) + bob * 7 - away * 90, S * (.15 + .85 * o) * Math.min(1, o * 3),
+          { rx: mouse.y * .3 + bob * .05, ry: mouse.x * .55 + (1 - o) * -3 + away * 1.4, rz: Math.sin(clock * .8 + a.k) * (quiet ? 0 : .05), shadow: clamp(o), z: 160 }) || any;
+      });
+    } else hero.forEach(a => { a.holder.visible = a.shadow.visible = false; });
 
     // previews
     works.forEach(w => {

@@ -9,29 +9,15 @@ const FORM_KEYS = [
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let still = false; // the pause button. The silent previews always start on their own
+let still = reduced.matches;
 
 /* ---------- videos: load near the screen, play only on it ---------- */
 const onScreen = new Set();
 const syncVideo = v => {
-  if (still) unswap(v);
   if (still || !onScreen.has(v)) return v.pause();
-  if (!v.src) { v.muted = v.defaultMuted = true; v.src = v.dataset.src; }
-  if (v.paused) v.play().then(() => unswap(v), e => { if (e.name === 'NotAllowedError' && onScreen.has(v)) swap(v); });
+  if (!v.src) v.src = v.dataset.src;
+  v.play().catch(() => {});
 };
-// a phone in low power mode refuses every video, so a moving picture of the same preview stands in
-const standIn = new Map();
-function swap(v) {
-  if (standIn.has(v)) return;
-  const m = new Image(); m.className = 'moving'; m.alt = ''; m.draggable = false;
-  m.src = v.dataset.src.replace('assets/', 'assets/anim/').replace('.mp4', '.webp');
-  standIn.set(v, m); v.after(m);
-}
-function unswap(v) { standIn.get(v)?.remove(); standIn.delete(v); }
-// phones also stop videos when you leave the page; start them again on the way back
-const wake = () => { if (!document.hidden) { onScreen.forEach(syncVideo); dispatchEvent(new Event('wake')); } };
-document.addEventListener('visibilitychange', wake);
-['pageshow', 'focus', 'touchend', 'click'].forEach(t => addEventListener(t, wake, { passive: true }));
 const seen = new IntersectionObserver(es => es.forEach(e => {
   e.isIntersecting ? onScreen.add(e.target) : onScreen.delete(e.target);
   syncVideo(e.target);
@@ -41,7 +27,7 @@ $$('video[data-src]').forEach(v => seen.observe(v));
 /* ---------- the wall ---------- */
 const ring = $('.ring'), panels = $$('.panel'), n = panels.length;
 const STEP = 37; // degrees between screens
-let pos = reduced.matches ? 0 : -1.6, target = 0, drag = null, moved = 0, hover = false;
+let pos = still ? 0 : -1.6, target = 0, drag = null, moved = 0, hover = false;
 let ringSeen = true, last = 0, R = 0, current = -1, idle = 0;
 const wrap = d => ((d + n / 2) % n + n) % n - n / 2;
 
@@ -66,7 +52,7 @@ function draw() {
 function tick(t) {
   const dt = Math.min(50, t - last || 16); last = t;
   if (ringSeen) {
-    if (!still && !reduced.matches && !drag && !hover) {
+    if (!still && !drag && !hover) {
       idle += dt;
       if (idle > 4200) { target = Math.round(target) + 1; idle = 0; }
     }
@@ -104,6 +90,9 @@ $$('[data-step]').forEach(b => b.addEventListener('click', () => go(Math.round(t
 new IntersectionObserver(([e]) => { ringSeen = e.isIntersecting; }).observe(ring);
 addEventListener('resize', () => { measure(); draw(); });
 measure(); draw(); requestAnimationFrame(tick);
+
+// what the 3D stage needs to know about the wall
+window.wall = { panels, offset: i => wrap(i - pos) };
 
 /* ---------- pause everything ---------- */
 const motion = $('.motion');
