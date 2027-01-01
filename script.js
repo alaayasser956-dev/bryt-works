@@ -91,9 +91,6 @@ new IntersectionObserver(([e]) => { ringSeen = e.isIntersecting; }).observe(ring
 addEventListener('resize', () => { measure(); draw(); });
 measure(); draw(); requestAnimationFrame(tick);
 
-// what the 3D stage needs to know about the wall
-window.wall = { panels, offset: i => wrap(i - pos) };
-
 /* ---------- pause everything ---------- */
 const motion = $('.motion');
 function setStill(v) {

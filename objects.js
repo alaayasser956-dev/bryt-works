@@ -32,47 +32,6 @@ function surface(nu, nv, at, paint) {
   return g;
 }
 
-/* ---------- the bun ---------- */
-function bun() {
-  const g = new T.Group(), TAU = Math.PI * 2, turns = 3.3;
-  const wob = a => Math.sin(a * 3 + 1) * .5 + Math.sin(a * 5 + 2.2) * .3 + Math.sin(a * 9) * .2;
-  const ridge = (r, a) => { const p = r * turns - a / TAU, f = p - Math.floor(p); const d = Math.min(f, 1 - f); return 1.02 - Math.exp(-d * d * 42); };
-  // profile: over the top, round the shoulder, down the side, under
-  const prof = u => {
-    if (u < .5) { const r = u / .5 * .86; return [r, .36 + .05 * (1 - r * r), r]; }
-    if (u < .62) { const t = (u - .5) / .12 * Math.PI / 2; return [.86 + .13 * Math.sin(t), .23 + .13 * Math.cos(t), 1]; }
-    if (u < .9) { const t = (u - .62) / .28; return [.99 + .035 * Math.sin(t * Math.PI), .23 - .56 * t, 1]; }
-    const t = (u - .9) / .1; return [.99 * (1 - t), -.33 - .06 * Math.sin(Math.min(1, t * 3) * Math.PI / 2), 1];
-  };
-  const dough = surface(140, 210, (u, v) => {
-    const a = v * TAU; let [r, y, k] = prof(u);
-    if (u < .5) y += (ridge(k, a) - .7) * .13 * smooth(0, .12, k); else r *= 1 + .012 * wob(a);
-    if (u >= .5 && u < .62) y += (ridge(1, a) - .7) * .13 * (1 - (u - .5) / .12);
-    return [Math.cos(a) * r, y, Math.sin(a) * r];
-  }, (c, u, v) => {
-    const k = prof(u)[2], h = u < .5 ? ridge(k, v * TAU) : 1;
-    c.set(0xd99a55); if (u > .6) c.lerp(new T.Color(0xa8622b), smooth(.6, .9, u) * .75); c.lerp(new T.Color(0x4a1d0b), 1 - smooth(.25, .75, h));
-  });
-  g.add(mesh(dough, std({ vertexColors: true, roughness: .62, clearcoat: .25, clearcoatRoughness: .5 })));
-  // frosting: follows the swirl, spills over the edge in slow drips
-  const drip = a => .1 + .34 * Math.pow(Math.max(0, Math.sin(a * 4 + Math.sin(a * 2) * 1.2) * .6 + Math.sin(a * 7 + 1) * .4), 1.6) + .06 * wob(a);
-  const along = (u, L) => u < .7 ? u / .7 * .86 : u < .82 ? .86 + (u - .7) / .12 * .2 : 1.06 + (u - .82) / .18 * L;
-  const cream = surface(150, 230, (u, v) => {
-    const a = v * TAU, L = drip(a), s = along(u, L); let r, y, nr = 0, ny = 1;
-    if (s < .86) { r = s; y = .36 + .05 * (1 - r * r) + (ridge(r, a) - .6) * .13 * smooth(0, .15, r); }
-    else if (s < 1.06) { const t = (s - .86) / .2 * Math.PI / 2; r = .86 + .13 * Math.sin(t); y = .23 + .13 * Math.cos(t) + (ridge(1, a) - .6) * .13 * Math.cos(t); nr = Math.sin(t); ny = Math.cos(t); }
-    else { r = 1.0; y = .23 - (s - 1.06); nr = 1; ny = 0; }
-    const thick = .055 * Math.sqrt(Math.max(0, 1 - Math.pow(u, 7))) + .03 * smooth(.7, .93, u) * (1 - smooth(.95, 1, u)) - .012 * smooth(.97, 1, u);
-    return [Math.cos(a) * (r + nr * thick), y + ny * thick, Math.sin(a) * (r + nr * thick)];
-  }, (c, u, v) => {
-    // cinnamon shows through where the frosting sinks into the swirl
-    const a = v * TAU, s = along(u, drip(a)), k = s < .9 ? ridge(Math.min(s, .86), a) : 1;
-    c.set(0xfff0d6).lerp(new T.Color(0xb9692f), (1 - smooth(.05, .6, k)) * .8 * smooth(.03, .15, s));
-  });
-  g.add(mesh(cream, std({ vertexColors: true, roughness: .28, clearcoat: .7, clearcoatRoughness: .18, side: T.DoubleSide })));
-  g.scale.setScalar(.54); return [g, [.72, 0, .1]];
-}
-
 /* ---------- a slim can with a printed wrap ---------- */
 function can(tint, ink, anis) {
   return tex => {
@@ -115,27 +74,6 @@ function stool() {
   [0, 1].forEach(i => { const [x, z] = foot(i), y = -.56 + i * .035, k = .30; rod(bars, new T.Vector3(x * k, y, z * k), new T.Vector3(-x * k, y, -z * k), .017, .017); });
   g.add(seat, legs, bars); seat.position.y = .45; legs.position.y = bars.position.y = .4;
   return [g, [.32, .5, 0]];
-}
-
-/* ---------- the calendar for Skedjual ---------- */
-function rounded(w, h, r) { const s = new T.Shape(), x = -w / 2, y = -h / 2; s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.absarc(x + w - r, y + r, r, -Math.PI / 2, 0); s.lineTo(x + w, y + h - r); s.absarc(x + w - r, y + h - r, r, 0, Math.PI / 2); s.lineTo(x + r, y + h); s.absarc(x + r, y + h - r, r, Math.PI / 2, Math.PI); s.lineTo(x, y + r); s.absarc(x + r, y + r, r, Math.PI, Math.PI * 1.5); return s; }
-function calendar() {
-  const g = new T.Group(), c = document.createElement('canvas'); c.width = 768; c.height = 800;
-  const x = c.getContext('2d'), now = new Date(); x.fillStyle = '#fff'; x.fillRect(0, 0, 768, 800);
-  x.fillStyle = '#7cc4e8'; x.fillRect(0, 0, 768, 210); x.textAlign = 'center'; x.textBaseline = 'middle';
-  x.fillStyle = '#0d0f13'; x.font = '700 92px Onest, Arial'; x.fillText(now.toLocaleDateString('en-GB', { month: 'long' }), 384, 124);
-  const first = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7, days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  x.font = '600 46px Onest, Arial';
-  for (let d = 1; d <= days; d++) { const k = first + d - 1, px = 90 + (k % 7) * 98, py = 288 + Math.floor(k / 7) * 88; const on = d === now.getDate(); if (on) { x.fillStyle = '#0d0f13'; x.beginPath(); x.arc(px, py - 2, 41, 0, 7); x.fill(); } x.fillStyle = on ? '#fff' : '#0d0f13'; x.fillText(d, px, py); }
-  const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
-  const W = .84, H = .875, s = new T.ExtrudeGeometry(rounded(W, H, .11), { depth: .1, bevelEnabled: true, bevelSize: .022, bevelThickness: .022, bevelSegments: 6, curveSegments: 20 });
-  g.add(mesh(s, std({ color: 0xf6f9fb, roughness: .3, clearcoat: .6, clearcoatRoughness: .2 }), 0, 0, -.05));
-  const f = new T.ShapeGeometry(rounded(W, H, .11), 20), p = f.attributes.position, uv = f.attributes.uv;
-  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / W + .5, p.getY(i) / H + .5);
-  g.add(mesh(f, std({ map: t, roughness: .4, clearcoat: .4, clearcoatRoughness: .2 }), 0, 0, .0745));
-  const steel = std({ color: 0xd9dde2, metalness: 1, roughness: .18 });
-  [-.2, .2].forEach(px => { const r = mesh(new T.TorusGeometry(.085, .02, 14, 40), steel, px, .45, .02); r.rotation.y = Math.PI / 2; g.add(r); });
-  return [g, [.12, -.45, .06]];
 }
 
 /* ---------- the house for Ridgeline. Its roof comes apart in layers ---------- */
@@ -347,7 +285,7 @@ export async function objects() {
   const load = n => new Promise(r => new T.TextureLoader().load(`assets/label-${n}.webp`, r, undefined, () => r(null)));
   const [w, s] = await Promise.all([load('waterkind'), load('slowsun')]);
   await document.fonts?.load?.('700 92px Onest').catch(() => {});
-  const out = { cinnabon: bun(), slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), ridgeline: house(), maray: island(), stayput: armchair(), skedjual: calendar(), lamp: lamp(), phones: phones(), vase: vase(), cup: cup(), bell: bell() };
+  const out = { slowsun: can(0xf2b457, .2)(s), waterkind: can(0xdfe2e6, .2)(w), spark: star(), halfmade: stool(), ridgeline: house(), maray: island(), stayput: armchair(), lamp: lamp(), phones: phones(), vase: vase(), cup: cup(), bell: bell() };
   // `tilt` is the pose each object looks best in
   return Object.fromEntries(Object.entries(out).map(([k, v]) => [k, wrap(v)]));
 }

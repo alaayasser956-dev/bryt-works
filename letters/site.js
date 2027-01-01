@@ -13,7 +13,7 @@ const INK = '#0b0b0c', PAPER = '#ffffff', SUN = '#ffd60a';
 const WORD = [...'BRYTWORKS'];
 const sites = [
   { id: 'waterkind', x: .56, bg: '#c7c8ca' },
-  { id: 'cinnabon', x: .76, bg: '#63cac9' },
+  { id: 'maray', x: .5, bg: '#8f9a9c' },
   { id: 'halfmade', x: .4, bg: '#a8d3f3' },
   { id: 'spark', x: .62, bg: '#1f45e0' },
   { id: 'skedjual', x: .5, bg: '#b9d3e0', still: true },
