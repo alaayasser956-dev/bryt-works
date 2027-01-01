@@ -86,7 +86,7 @@ function fetchShots() {
 const pinSk = () => { sk.classList.toggle('run-on', !reduced.matches && innerHeight >= 540); if (!sk.classList.contains('run-on')) inside.style.cssText = ''; shown = -1; sled(); };
 function sled() {
   const r = sk.getBoundingClientRect(); if (r.top > innerHeight * 2.5 || r.bottom < -innerHeight) return;
-  if (!sk.classList.contains('run-on')) return;
+  if (!sk.classList.contains('run-on')) { if (r.top < innerHeight * 1.2) { open = 1; fetchShots(); } return playDash(); }
   fetchShots(); const p = fit(-(r.top - 54) / (r.height - innerHeight + 54));
   const want = Math.round(fit(p / .46) * (COUNT - 1)); let i = want; while (i >= 0 && !shots[i]) i--;
   if (i >= 0 && i !== shown) { shown = i; pen.drawImage(shots[i], 0, 0, film.width, film.height); }
@@ -99,7 +99,7 @@ function sled() {
   playDash();
 }
 function playDash() {
-  const r = sk.getBoundingClientRect(), go = open && dash.src && !still && r.bottom > innerHeight * .3 && r.top < 0;
+  const r = sk.getBoundingClientRect(), go = open && dash.src && !still && r.bottom > innerHeight * .3 && r.top < (sk.classList.contains('run-on') ? 0 : innerHeight * .6);
   if (go && dash.paused) { dash.play().catch(() => {}); requestAnimationFrame(fillDash); } else if (!go && !dash.paused) dash.pause();
 }
 function fillDash() {
@@ -107,7 +107,7 @@ function fillDash() {
   if (!dash.paused) requestAnimationFrame(fillDash);
 }
 skBars.b.forEach((b, i) => b.addEventListener('click', () => { dash.currentTime = MARKS[i] + .02; dash.addEventListener('seeked', fillDash, { once: true }); }));
-$('.motion').addEventListener('click', playDash);
+$('.motion').addEventListener('click', playDash); addEventListener('wake', playDash);
 
 /* ---------- say what matters, get the name for it ---------- */
 const KIND = { show: 'web', launch: 'web', edit: 'full', sell: 'full', accounts: 'full', book: 'soft', day: 'soft', sheets: 'soft' };
